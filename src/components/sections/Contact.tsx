@@ -14,7 +14,8 @@ import { profile } from "@/content/profile";
 export const Contact = () => {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    await navigator.clipboard.writeText(profile.email);
+    try { await navigator.clipboard.writeText(profile.email); }
+    catch { window.location.href = `mailto:${profile.email}`; return; }
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
@@ -79,7 +80,7 @@ export const Contact = () => {
         </div>
 
         <div className="mt-24 flex flex-col items-center justify-between gap-4 border-t border-ice/5 pt-8 md:flex-row">
-          <span className="font-mono text-xs text-ice-mute">© {new Date().getFullYear()} {profile.name}</span>
+          <span className="font-mono text-xs text-ice-mute">© {profile.name}</span>
           <span className="font-mono text-xs text-ice-mute">
             Feito com Next.js · TypeScript · Tailwind ·{" "}
             <a href={profile.links.source} className="underline-offset-4 hover:text-ice hover:underline">código-fonte</a>

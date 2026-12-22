@@ -12,6 +12,7 @@ export function Reveal({ children, delay = 0, className = "", as: Tag = "div" }:
 }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
+    clearTimeout((window as { __revealFallback?: number }).__revealFallback);
     const el = ref.current; if (!el) return;
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) { el.classList.add("is-in"); io.disconnect(); }

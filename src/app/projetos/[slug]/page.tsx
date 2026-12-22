@@ -15,7 +15,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = projects.find((x) => x.slug === slug);
-  return p ? { title: p.name, description: p.tagline } : {};
+  if (!p) return {};
+  const social = { title: p.name, description: p.tagline, images: "/opengraph-image.png" };
+  return {
+    title: p.name,
+    description: p.tagline,
+    openGraph: { ...social, type: "article", url: "./", locale: "pt_BR" },
+    twitter: { ...social, card: "summary_large_image" },
+  };
 }
 
 /** Estudo de caso: Problema → Meu papel → Destaques → Resultado. */

@@ -16,7 +16,8 @@ export function Intro() {
   // 1) decide se abre. Só LÊ o storage: em dev o React roda efeitos 2x (StrictMode),
   //    e gravar aqui fazia a 2ª execução achar "já vista" e deixar o overlay preso.
   useEffect(() => {
-    if (sessionStorage.getItem("intro-seen")) return;
+    // com cookies bloqueados o sessionStorage lança erro; sem o try a página inteira cai
+    try { if (sessionStorage.getItem("intro-seen")) return; } catch {}
     if (getMotionLevel() === "off") return;
     setShow(true);
   }, []);
@@ -24,7 +25,7 @@ export function Intro() {
   // 2) enquanto aberta: fecha em 1 s ou no primeiro clique/tecla, e só então marca como vista.
   useEffect(() => {
     if (!show) return;
-    const close = () => { sessionStorage.setItem("intro-seen", "1"); setShow(false); };
+    const close = () => { setShow(false); try { sessionStorage.setItem("intro-seen", "1"); } catch {} };
     const id = setTimeout(close, 1000);
     window.addEventListener("keydown", close, { once: true });
     window.addEventListener("pointerdown", close, { once: true });

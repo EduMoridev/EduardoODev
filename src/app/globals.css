@@ -75,6 +75,11 @@ body {
     filter 1.1s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
 }
 
+/* impressão: nada foi rolado, então mostra tudo */
+@media print {
+  .reveal { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; transition: none !important; }
+}
+
 /* ---------- vidro (glass) ----------
  * Superfície translúcida com desfoque do que está atrás (os feixes de luz),
  * borda clara fina no topo e brilho que acompanha o cursor (--gx/--gy).

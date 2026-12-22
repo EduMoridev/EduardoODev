@@ -1,5 +1,4 @@
-import { CursorSmoke } from "@/components/background/CursorSmoke";
-import { LightRibbons } from "@/components/background/LightRibbons";
+import { LightStripes } from "@/components/background/LightStripes";
 import { GlassPointer } from "@/components/GlassPointer";
 import { Intro } from "@/components/Intro";
 import { Navbar } from "@/components/Navbar";
@@ -15,11 +14,10 @@ import { Skills } from "@/components/sections/Skills";
 /** Estrutura do portfólio antigo (Navbar + SideNav + seções numeradas) com as camadas de efeito por trás. */
 export default function Home() {
   return (
-    <div className="relative min-h-screen bg-navy">
+    <div className="relative min-h-screen bg-obsidian">
       <div className="dot-grid pointer-events-none fixed inset-0" />
       <Intro />
-      <LightRibbons />
-      <CursorSmoke />
+      <LightStripes />
       <GlassPointer />
       <Navbar />
       <SideNav />

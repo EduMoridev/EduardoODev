@@ -1,21 +1,17 @@
 @import "tailwindcss";
 
 /*
- * Paleta: Navy #14213D + Cream #F4EDE0.
- * O vídeo usa preto + branco com cinzas; aqui o navy assume o papel do preto
- * e o cream o do branco. Os tons intermediários são misturas dos dois,
- * para tudo continuar parecendo da mesma família.
+ * Paleta: Obsidian Black (fundo e superfícies) + Ice Gray (texto, botões e a face do crachá).
+ * Os tons intermediários são degraus entre os dois.
  */
 @theme {
-  /* fundo: Tailwind gray-950 — quase preto com um fio de azul */
-  --color-navy: oklch(13% 0.028 261.692); /* ≈ #030712 */
-  --color-navy-deep: oklch(10% 0.024 262); /* loader */
-  /* superfícies usam o navy original #14213D para o azul continuar aparecendo */
-  --color-navy-soft: #14213d;
-  --color-navy-line: #26375c; /* bordas */
-  --color-cream: #f4ede0;
-  --color-cream-dim: #c9c3b8; /* texto secundário (contraste AA sobre navy) */
-  --color-cream-mute: #aeaaa3; /* labels pequenas — AA com margem (4,97:1) mesmo sob o feixe de luz */
+  --color-obsidian: #0a0b0d;
+  --color-obsidian-deep: #050607; /* loader */
+  --color-obsidian-soft: #14161a; /* superfícies */
+  --color-obsidian-line: #2b3036; /* bordas */
+  --color-ice: #dde3e9;
+  --color-ice-dim: #b9c1c9; /* texto secundário */
+  --color-ice-mute: #a1aab3; /* labels pequenas: AA mesmo sob os feixes de luz */
 
   /* Geist, como no portfólio antigo (variáveis vêm do layout) */
   --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
@@ -25,8 +21,8 @@
 
 html {
   scroll-behavior: smooth;
-  background: var(--color-navy);
-  color: var(--color-cream);
+  background: var(--color-obsidian);
+  color: var(--color-ice);
 }
 
 body {
@@ -34,38 +30,28 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Grade de pontos do portfólio antigo, em cream */
+/* Grade de pontos do portfólio antigo */
 .dot-grid {
-  background-image: radial-gradient(circle, rgb(244 237 224 / 0.05) 1px, transparent 1px);
+  background-image: radial-gradient(circle, rgb(221 227 233 / 0.05) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
-/* Grade sutil do vídeo, em cream a 5% sobre navy */
+/* Grade sutil do vídeo, ice a 5% sobre obsidian */
 .bg-grid {
   background-image:
-    linear-gradient(to right, rgb(244 237 224 / 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(244 237 224 / 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgb(221 227 233 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(221 227 233 / 0.05) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse at 50% 30%, black 40%, transparent 85%);
 }
 
-/* Título com segunda linha "apagada", como no hero do vídeo.
- * Gradiente OPACO (não alpha): texto translúcido some quando a luz passa por trás.
- * O tom mais fraco (#7d7972) ainda dá 4,6:1 sobre o fundo — passa o mínimo de 3:1 para texto grande. */
-.text-ghost {
-  color: transparent;
-  background: linear-gradient(180deg, #b9b3a8, #7d7972);
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-
 ::selection {
-  background: var(--color-cream);
-  color: var(--color-navy);
+  background: var(--color-ice);
+  color: var(--color-obsidian);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-cream);
+  outline: 2px solid var(--color-ice);
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -95,14 +81,75 @@ body {
  */
 .glass {
   position: relative;
+  border-radius: 1rem;
+  transition: opacity 0.3s, border-color 0.3s;
   background:
-    radial-gradient(420px circle at var(--gx, 50%) var(--gy, -20%), rgb(244 237 224 / 0.07), transparent 60%),
-    linear-gradient(180deg, rgb(20 33 61 / 0.55), rgb(20 33 61 / 0.32));
-  border: 1px solid rgb(244 237 224 / 0.09);
+    radial-gradient(420px circle at var(--gx, 50%) var(--gy, -20%), rgb(221 227 233 / 0.07), transparent 60%),
+    linear-gradient(180deg, rgb(24 27 31 / 0.6), rgb(20 22 26 / 0.4));
+  border: 1px solid rgb(221 227 233 / 0.09);
   box-shadow:
-    inset 0 1px 0 0 rgb(244 237 224 / 0.10),
+    inset 0 1px 0 0 rgb(221 227 233 / 0.10),
     0 20px 50px -20px rgb(0 0 0 / 0.6);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   backdrop-filter: blur(18px) saturate(140%);
 }
-.glass:hover { border-color: rgb(244 237 224 / 0.22); }
+.glass:hover { border-color: rgb(221 227 233 / 0.22); }
+
+/* ---------- título revelado por máscara (sobe de trás de uma borda, sem desfoque) ---------- */
+:root[data-motion="full"] .reveal-mask:not(.is-in),
+:root[data-motion="lite"] .reveal-mask:not(.is-in) {
+  opacity: 1;
+  filter: none;
+  transform: translateY(24px);
+  clip-path: inset(0 0 100% 0);
+}
+.reveal-mask {
+  clip-path: inset(-10% -10% -10% -10%);
+  transition:
+    clip-path 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+/* ---------- foco: o item apontado fica, os vizinhos recuam ---------- */
+.stage:has(.glass:hover) .glass:not(:hover) { opacity: 0.8; }
+
+/* ---------- cartões que se sobrepõem no scroll ---------- */
+@media (min-width: 768px) and (min-height: 760px) {
+  .stack > li { position: sticky; top: calc(5rem + var(--i) * 3.5rem); }
+  /* teclado: o cartão focado vem para a frente em vez de ficar coberto */
+  .stack > li:focus-within { z-index: 1; }
+}
+
+/* ---------- toque nos botões ---------- */
+.press { transition: scale 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s, border-color 0.2s; }
+.press:active { scale: 0.96; }
+
+/* ---------- crachá ---------- */
+.badge-light {
+  background: radial-gradient(260px circle at calc(var(--mx) * 1px) calc(var(--my) * 1px), rgb(255 255 255 / 0.7), transparent);
+}
+/* com mouse, a foto fica em cinza e a cor aparece onde o cursor passa; no resto, a foto é colorida */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-motion="full"] .spotlight {
+    mask-image: radial-gradient(150px circle at calc(var(--mx) * 1px) calc(var(--my) * 1px), #000 40%, transparent);
+  }
+}
+
+/* ---------- letreiro ---------- */
+.marquee { mask-image: linear-gradient(to right, transparent, #000 20%, #000 85%, transparent); }
+:root[data-motion="full"] .marquee-track,
+:root[data-motion="lite"] .marquee-track { animation: marquee 40s linear infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ---------- confirmação ---------- */
+.pulse-ok { animation: pulse-ok 0.7s ease-out; }
+@keyframes pulse-ok {
+  from { box-shadow: 0 0 0 0 rgb(221 227 233 / 0.6); }
+  to { box-shadow: 0 0 0 22px rgb(221 227 233 / 0); }
+}
+.swap { transition: opacity 0.25s, scale 0.25s, filter 0.25s; }
+.swap[data-on="false"] { opacity: 0; scale: 0.5; filter: blur(4px); }
+
+/* ?motion=off na URL recebe o mesmo tratamento do prefers-reduced-motion */
+:root[data-motion="off"] :is(.press, .swap, .reveal, .glass) { transition: none; }
+:root[data-motion="off"] .pulse-ok { animation: none; }

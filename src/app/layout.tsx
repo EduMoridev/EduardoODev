@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: profile.name, description: profile.headline },
 };
 
-export const viewport: Viewport = { themeColor: "#030712", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#0a0b0d", colorScheme: "dark" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* decide o nível de movimento antes da 1ª pintura (sem flash de conteúdo) */}
         <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
       </head>
-      <body className="bg-navy text-cream min-h-screen">
+      <body className="bg-obsidian text-ice min-h-screen">
         <script
           type="application/ld+json"
           // eslint-disable-next-line react/no-danger

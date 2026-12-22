@@ -1,19 +1,11 @@
 import { profile } from "@/content/profile";
 
-/**
- * Foto recortada (sem fundo) sobre um círculo cream — o terno preto sumiria
- * direto no fundo quase preto. A cabeça "sai" do círculo pelo topo.
- */
+/** Foto recortada (sem fundo) dentro de um arco ice: o terno e o cabelo pretos sumiriam direto no obsidian. */
 export function Photo() {
   return (
-    <div className="relative mx-auto w-64 sm:w-80">
-      <div className="absolute inset-x-0 bottom-0 aspect-square rounded-full bg-cream" />
-      <div className="absolute inset-x-6 bottom-6 aspect-square rounded-full border border-navy/10" />
-      <div className="relative overflow-hidden rounded-b-full">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={profile.photo} alt={`Foto de ${profile.name}`} width={581} height={900}
-          className="relative mx-auto -mb-2 w-[82%]" loading="lazy" />
-      </div>
+    <div className="mx-auto w-64 overflow-hidden rounded-b-3xl rounded-t-[10rem] bg-linear-to-b from-ice to-ice-mute pt-14 sm:w-80">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={profile.photo} alt={`Foto de ${profile.name}`} width={581} height={900} className="mx-auto w-[88%]" loading="lazy" />
     </div>
   );
 }

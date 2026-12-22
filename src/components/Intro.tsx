@@ -40,13 +40,13 @@ export function Intro() {
       {show && (
         <motion.div
           key="intro"
-          className="fixed inset-0 z-[100] grid place-items-center bg-navy-deep"
+          className="fixed inset-0 z-[100] grid place-items-center bg-obsidian-deep"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.4 } }}
           aria-hidden
         >
           <div className="text-center">
-            <motion.div className="mb-5 flex justify-center gap-4 text-cream-dim"
+            <motion.div className="mb-5 flex justify-center gap-4 text-ice-dim"
               initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
               <Code2 className="size-5" /><User className="size-5" /><Globe className="size-5" />
             </motion.div>
@@ -54,7 +54,7 @@ export function Intro() {
               initial={{ opacity: 0, filter: "blur(8px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} transition={{ delay: 0.1, duration: 0.5 }}>
               {profile.shortName}
             </motion.p>
-            <motion.p className="mt-3 font-mono text-xs uppercase tracking-[0.3em] text-cream-mute"
+            <motion.p className="mt-3 font-mono text-xs uppercase tracking-[0.3em] text-ice-mute"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35 }}>
               {profile.role} · {profile.roleSecondary}
             </motion.p>

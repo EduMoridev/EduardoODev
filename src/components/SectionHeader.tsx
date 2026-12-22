@@ -7,15 +7,15 @@ export function SectionHeader({ n, label, title, muted, id }: {
   return (
     <>
       <Reveal>
-        <div className="mb-16 flex items-center gap-4">
-          <span className="font-mono text-sm text-cream">{n}</span>
-          <div className="h-px w-12 bg-cream/60" />
-          <span className="font-mono text-xs uppercase tracking-[0.3em] text-cream-mute">{label}</span>
+        <div className="mb-10 flex items-center gap-4">
+          <span className="font-mono text-sm text-ice">{n}</span>
+          <div className="h-px w-12 bg-ice/60" />
+          <span className="font-mono text-xs uppercase tracking-[0.3em] text-ice-mute">{label}</span>
         </div>
       </Reveal>
-      <Reveal delay={100}>
-        <h2 id={id} className="mb-16 text-4xl font-bold leading-tight text-cream md:text-5xl">
-          {title} <span className="text-cream-dim">{muted}</span>
+      <Reveal delay={100} className="reveal-mask">
+        <h2 id={id} className="mb-14 text-4xl font-bold leading-tight text-ice md:text-6xl tracking-tight">
+          {title} <span className="text-ice-mute">{muted}</span>
         </h2>
       </Reveal>
     </>

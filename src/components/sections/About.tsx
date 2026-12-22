@@ -19,7 +19,7 @@ export const About = () => {
         <SectionHeader n="01" label="Sobre" id="sobre-title" title="Código limpo," muted="soluções reais." />
         <div className="grid items-start gap-16 md:grid-cols-2">
           <Reveal delay={150}>
-            <div className="space-y-4 leading-relaxed text-cream-dim">
+            <div className="space-y-4 leading-relaxed text-ice-dim">
               {profile.bio.map((b) => <p key={b}>{b}</p>)}
             </div>
           </Reveal>
@@ -27,9 +27,9 @@ export const About = () => {
             <Reveal delay={200}><div className="mb-10"><Photo /></div></Reveal>
             {facts.map(({ label, value }, i) => (
               <Reveal key={label} delay={250 + i * 80}>
-                <div className="border-b border-cream/5 pb-6">
-                  <span className="mb-1 block font-mono text-xs uppercase tracking-widest text-cream-mute">{label}</span>
-                  <span className="text-sm text-cream">{value}</span>
+                <div className="border-b border-ice/5 pb-6">
+                  <span className="mb-1 block font-mono text-xs uppercase tracking-widest text-ice-mute">{label}</span>
+                  <span className="text-sm text-ice">{value}</span>
                 </div>
               </Reveal>
             ))}

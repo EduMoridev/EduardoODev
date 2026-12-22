@@ -12,8 +12,6 @@
  * "[PREENCHER: ...]" = ainda não informado. `npm run check` lista o que falta.
  */
 
-export type Link = { label: string; href: string };
-
 export type Project = {
   slug: string;
   name: string;
@@ -32,7 +30,6 @@ export type Project = {
   privateRepo?: boolean;
   image?: string;
   logo?: string;
-  featured?: boolean;
   /** selo da linha do projeto, como no portfólio antigo */
   status: "No ar" | "Publicado" | "Em desenvolvimento" | "Concluído";
 };
@@ -61,20 +58,14 @@ export type Credential = {
 export const profile = {
   name: "Eduardo Silva Morishita",
   shortName: "Eduardo Morishita",
-  handle: "eduardo.morishita",
   // Sempre: Software Engineer + Full Stack (pedido do Eduardo). Em inglês de propósito:
   // "Engenheiro de Software" em português é título regulado pelo CONFEA/CREA (exige diploma + registro).
   role: "Software Engineer",
   roleSecondary: "Full Stack Developer",
   /** Título completo: metadata, CV, JSON-LD, llms.txt. */
   roleFull: "Software Engineer · Desenvolvedor Full Stack",
-  rotatingRoles: [
-    "Desenvolvedor Full Stack",
-    "Co-founder @ Kronos",
-    "React · Next.js · TypeScript · Java",
-  ],
   /** Frase de 1 linha usada no hero, OG e por IAs de triagem. */
-  // título do Hero em 3 linhas (a do meio fica em cream-dim)
+  // título do Hero em 3 linhas (a do meio fica em ice-dim)
   heroTitle: ["Construo", "produtos web", "do front ao back-end."] as const,
   headline:
     "Software Engineer e desenvolvedor full stack, cofundador da Kronos. Interfaces em React, Next.js e TypeScript; back-end com Java e Spring Boot.", // CHAT + CV + GH
@@ -86,9 +77,10 @@ export const profile = {
   ],
   location: "São Paulo, SP", // CV (endereço completo fica de fora de propósito)
   availability: {
-    open: true,
     label: "Disponível para vagas júnior",
     detail: "Full Stack · Front-end · CLT ou PJ", // GH
+    /** Frase da seção de contato. Mudou de situação? Atualize os três textos e a bio. */
+    pitch: "Aberto a vagas júnior de desenvolvimento full stack e front-end, a projetos freelance ou a uma conversa sobre tecnologia.",
   },
   email: "edu.mori@hotmail.com", // CV + GH
   links: {
@@ -99,7 +91,6 @@ export const profile = {
     linkedin: "https://www.linkedin.com/in/eduardo-silva-morishita-268a89316/",
   },
   photo: "/me.webp",
-  photoBust: "/me-bust.webp",
   // public/cv.pdf é GERADO a partir da página /cv (Ctrl+P → PDF), sem endereço e telefone.
   // Nunca publique o PDF original do currículo: ele tem endereço residencial e celular.
   // Mudou o conteúdo? Regere: abra /cv, Ctrl+P, "Salvar como PDF", substitua public/cv.pdf.
@@ -196,7 +187,6 @@ export const projects: Project[] = [
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "shadcn/ui", "React Hook Form", "GSAP"],
     // repo é do sócio (herosnuciatelli/cronus-web); visibilidade não confirmada — sem link até confirmar
     logo: "/kronos.svg",
-    featured: true,
   },
   {
     slug: "esm-tweaks",
@@ -218,7 +208,6 @@ export const projects: Project[] = [
     logo: "/logos/esm-tweaks.svg", // REPO: assets/logo-mark.svg
     live: "https://esm-tweaks.vercel.app",
     privateRepo: true,
-    featured: true,
   },
   {
     slug: "usantoosfps",
@@ -237,7 +226,6 @@ export const projects: Project[] = [
     outcome: "Publicado na Vercel e entregue ao cliente.", // verificado: site no ar em 06/11/2026
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "HeroUI", "Motion"],
     live: "https://usantoss-fps.vercel.app", // GH homepage
-    featured: true,
   },
   {
     slug: "calculadora-penal",

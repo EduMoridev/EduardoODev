@@ -11,7 +11,7 @@ export function Txt({ children, as: Tag = "span", className = "" }: {
 }) {
   if (isFilled(children)) return <Tag className={className}>{children}</Tag>;
   return (
-    <Tag className={`${className} italic text-cream-mute underline decoration-dashed decoration-cream-mute/60 underline-offset-4`}>
+    <Tag className={`${className} italic text-ice-mute underline decoration-dashed decoration-ice-mute/60 underline-offset-4`}>
       {children}
     </Tag>
   );

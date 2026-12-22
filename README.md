@@ -1,6 +1,6 @@
 # About-me — portfólio de Eduardo Silva Morishita
 
-Portfólio de desenvolvedor front-end. Next.js 16 (App Router, 100% estático), React 19, TypeScript, Tailwind CSS v4, Framer Motion e um crachá 3D interativo com física (React Three Fiber + Rapier).
+Portfólio de desenvolvedor front-end. Next.js 16 (App Router, 100% estático), React 19, TypeScript, Tailwind CSS v4, Framer Motion e um crachá que reage ao cursor.
 
 ## Rodar
 
@@ -9,6 +9,7 @@ npm install
 npm run dev      # http://localhost:3000
 npm run check    # lista o que falta preencher
 npm run build
+npm test         # testa o build no Chrome ou Edge instalado
 ```
 
 ## Editar conteúdo
@@ -16,7 +17,7 @@ npm run build
 Tudo fica em **`src/content/profile.ts`**. Campos `[PREENCHER: ...]` aparecem tracejados no site até serem preenchidos.
 
 Arquivos que você precisa colocar em `public/`:
-- `me.webp` / `me-bust.webp` — foto sem fundo (já gerada) e recorte cabeça+ombros para o crachá
+- `me.webp` — foto sem fundo, usada no crachá e na seção Sobre
 - `kronos.svg` — logo da Kronos vetorizada (`fill="currentColor"`, tingível via CSS)
 - `cv.pdf` — currículo em PDF
 - screenshots dos projetos (ex.: `public/projetos/kronos.png`, depois preencha `image` no projeto)
@@ -38,23 +39,22 @@ Arquivos que você precisa colocar em `public/`:
 
 | Efeito | Arquivo | Notas |
 |---|---|---|
-| Feixe de luz que se curva até o cursor | `components/background/LightRibbons.tsx` | canvas 2D, 30 Béziers, `lighter` |
-| Fumaça cream no cursor | `components/background/CursorSmoke.tsx` | pool de 60 partículas, sprite pré-renderizado |
+| Feixes verticais que se inclinam para o cursor | `components/background/LightStripes.tsx` | canvas 2D, 64 faixas |
+| Crachá: inclina, revela a cor da foto, arrasto elástico | `components/HeroBadge.tsx` + `.spotlight` | Framer Motion; no toque arrasta só na horizontal |
+| Letreiro atrás do crachá, títulos por máscara, foco nos vizinhos, projetos empilhados | `globals.css` (`.marquee`, `.reveal-mask`, `.stage`, `.stack`) | só CSS |
 | Vidro com brilho que segue o mouse | `.glass` em `globals.css` + `GlassPointer.tsx` | `backdrop-filter` + `--gx/--gy` |
 | Surgimento lento no scroll (1,1 s, cascata) | `Reveal.tsx` + `.reveal` em `globals.css` | sem JS = tudo visível |
 
 **Níveis de movimento** (`src/lib/motion/level.ts`), decididos antes da 1ª pintura em `<html data-motion>`:
-`full` (tudo) · `lite` (toque, ≤4 núcleos, ≤4 GB ou economia de dados: sem canvas, crachá estático, glow em CSS) · `off` (reduced-motion: nada anima).
-Se o frame médio passar de 20 ms por 2 s, a fumaça cai pela metade e depois desliga; a luz vira o glow estático.
+`full` (tudo) · `lite` (toque, ≤4 núcleos, ≤4 GB ou economia de dados: sem canvas, foto sempre colorida, glow em CSS) · `off` (reduced-motion: nada anima).
+Se o frame médio passar de 20 ms por 2 s, os feixes viram o glow estático.
 
 Testar na URL: `?motion=full`, `?motion=lite`, `?motion=off`. `&degrade=0` desliga a degradação automática e registra o custo por frame em `window.__fxCost` (só para teste).
 
-Medido (build de produção, máquina de 2 núcleos com render por software): efeitos custam ~0,7 ms/frame (p95 2 ms). Contraste: os 72 textos sobre o fundo passam WCAG AA com luz + fumaça ativas (pior caso 4,62:1 em texto pequeno; 4,21:1 no título grande, mínimo 3:1).
+Contraste medido no build de produção em 1440×900, com os feixes ativos e o cursor em várias posições: todos os textos visíveis medidos passam de 4,5:1.
 
 ## Deploy (Vercel)
 
 Defina `NEXT_PUBLIC_SITE_URL` com a URL final (ex.: `https://seunome.dev`). JSON-LD, sitemap e llms.txt usam essa variável.
 
-## Créditos
 
-Física do crachá baseada no post da Vercel “Building an interactive 3D event badge with React Three Fiber”. Cartão e texturas próprios (sem `card.glb`).

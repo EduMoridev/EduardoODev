@@ -1,6 +1,6 @@
 /**
  * Logos oficiais das tecnologias (viewBox 0 0 24 24), extraídos do pacote simple-icons (licença CC0).
- * Gerado uma vez — para atualizar, rode o script em scripts/tech-icons.mjs.
+ * Para incluir um logo, copie o path do ícone em simpleicons.org.
  * C#, Antigravity e Apidog estão em tech-icons-extra.ts. SQL, APIs REST, PowerShell, VS Code, Motion e
  * Metodologias ágeis usam um ícone genérico em TechIcon.tsx — melhor que mostrar a marca errada.
  */

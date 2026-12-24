@@ -1,6 +1,6 @@
 # About-me — portfólio de Eduardo Silva Morishita
 
-Portfólio de desenvolvedor front-end. Next.js 16 (App Router, 100% estático), React 19, TypeScript, Tailwind CSS v4, Framer Motion e um crachá que reage ao cursor.
+Portfólio de desenvolvedor front-end. Next.js 16 (App Router, 100% estático), React 19, TypeScript, Tailwind CSS v4, Framer Motion, three.js (cubo 3D) e um crachá que reage ao cursor.
 
 ## Rodar
 
@@ -39,6 +39,8 @@ Arquivos que você precisa colocar em `public/`:
 
 | Efeito | Arquivo | Notas |
 |---|---|---|
+| Abertura: peças com nomes de tecnologias formam o cubo, que se abre e revela o site | `components/Intro.tsx` | three.js; em `lite`, marca animada em CSS |
+| Cubo interativo: girar, tocar numa peça, soltar as peças | `components/sections/CubeShowcase.tsx` + `components/cube/` | cena em `lib/cube/scene.ts`; textos em `profile.cube` |
 | Feixes verticais que se inclinam para o cursor | `components/background/LightStripes.tsx` | canvas 2D, 64 faixas |
 | Crachá: inclina, revela a cor da foto, arrasto elástico | `components/HeroBadge.tsx` + `.spotlight` | Framer Motion; no toque arrasta só na horizontal |
 | Letreiro atrás do crachá, títulos por máscara, foco nos vizinhos, projetos empilhados | `globals.css` (`.marquee`, `.reveal-mask`, `.stage`, `.stack`) | só CSS |
@@ -46,10 +48,14 @@ Arquivos que você precisa colocar em `public/`:
 | Surgimento lento no scroll (1,1 s, cascata) | `Reveal.tsx` + `.reveal` em `globals.css` | sem JS = tudo visível |
 
 **Níveis de movimento** (`src/lib/motion/level.ts`), decididos antes da 1ª pintura em `<html data-motion>`:
-`full` (tudo) · `lite` (toque, ≤4 núcleos, ≤4 GB ou economia de dados: sem canvas, foto sempre colorida, glow em CSS) · `off` (reduced-motion: nada anima).
-Se o frame médio passar de 20 ms por 2 s, os feixes viram o glow estático.
+`full` (tudo) · `lite` (toque, ≤4 núcleos, ≤4 GB ou economia de dados: foto sempre colorida, glow em CSS; o cubo só vira 3D no botão "Ativar 3D") · `off` (reduced-motion: nada anima, sem abertura, cubo parado como marca).
+Se o frame médio passar de 20 ms por 2 s, os feixes viram o glow estático, a abertura encerra e o cubo volta à marca parada.
 
 Testar na URL: `?motion=full`, `?motion=lite`, `?motion=off`. `&degrade=0` desliga a degradação automática e registra o custo por frame em `window.__fxCost` (só para teste).
+
+A abertura toca uma vez por sessão (`intro-seen` no `sessionStorage`), só na home e sem `#` na URL.
+
+O three.js só entra por `import("@/lib/cube/scene")`, fora do JavaScript inicial.
 
 Contraste medido no build de produção em 1440×900, com os feixes ativos e o cursor em várias posições: todos os textos visíveis medidos passam de 4,5:1.
 

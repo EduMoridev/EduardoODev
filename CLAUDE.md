@@ -12,6 +12,7 @@ Portfólio pessoal de Eduardo Silva Morishita (Next.js 16 · React 19 · TypeScr
 
 7. **Efeitos de fundo não podem custar legibilidade:** ao mexer em intensidade de `LightStripes`, meça o contraste de cada texto sobre o fundo com os efeitos ativos (≥ 4,5:1; 3:1 para texto ≥ 24 px). Texto pequeno que fica sobre a área do feixe vai num pill com fundo (`bg-obsidian/80`).
 8. **Conteúdo nunca depende de animação:** `.reveal` só esconde quando `<html data-motion>` é `full`/`lite`. Não use bibliotecas de reveal que escondem por padrão.
+9. **three.js só entra por `import("@/lib/cube/scene")` dinâmico**, para não ir ao JavaScript inicial. Fora de `scene.ts`, só `import type`.
 
 ## Comandos
 - `npm run dev` — desenvolvimento (http://localhost:3000)
@@ -26,4 +27,8 @@ Portfólio pessoal de Eduardo Silva Morishita (Next.js 16 · React 19 · TypeScr
 - `src/app/cv/page.tsx` — currículo HTML semântico, ATS-friendly e imprimível
 - `src/app/projetos/[slug]/page.tsx` — estudo de caso por projeto (SSG)
 - `src/app/llms.txt/route.ts`, `robots.ts`, `sitemap.ts` — camada para buscadores/IA
+- `src/lib/cube/scene.ts` — cena three.js do cubo (`createCube`; devolve `null` sem WebGL2)
+- `src/components/cube` — `CubeMark` (marca em SVG), `Orbit` (anel de nomes) e `CubeStage` (cubo interativo e painel)
+- `src/components/sections/CubeShowcase.tsx` — seção do cubo na home; textos em `profile.cube`
+- `src/components/Intro.tsx` — abertura da home; estados de `<html data-intro>` em `src/lib/motion/level.ts`
 - `src/components/HeroBadge.tsx` — crachá reativo (inclinação, revelação de cor, arrasto elástico)

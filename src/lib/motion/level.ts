@@ -3,8 +3,8 @@
  * pelo script inline do layout (MOTION_SCRIPT) e gravado em <html data-motion>.
  *
  *  off  = prefers-reduced-motion
- *  lite = toque, ≤4 núcleos, ≤4 GB, ou economia de dados → sem canvas, só CSS
- *  full = efeitos completos (fumaça, feixes de luz, crachá 3D)
+ *  lite = toque, ≤4 núcleos, ≤4 GB, ou economia de dados → só CSS, sem canvas até o clique em "Ativar 3D" no cubo
+ *  full = efeitos completos (feixes de luz, abertura e cubo em 3D, crachá que inclina)
  *  Se o JS principal não carregar em 4 s, remove data-motion e todo o texto aparece (Reveal.tsx cancela isso).
  *
  *  O mesmo script abre a abertura da home (Intro.tsx) e conta o tempo dela, sem depender do React.

@@ -129,10 +129,13 @@ export function Intro() {
         const next = choreograph(root, scene);
         next(0); // compila os shaders antes de assumir
         if (window.__intro?.claim()) setFrame(() => next);
-        else stop();
+        else { scene.dispose(); scene = null; }
       }).catch(() => {}); // sem 3D, o prazo do script inline mostra a marca e encerra
     }
-    return stop;
+    return () => {
+      stop();
+      if (!root.isConnected) end(); // saiu da home no meio; no StrictMode o nó continua na página
+    };
   }, []);
 
   // o quadro já agendado quando a abertura acaba não pode desenhar na cena descartada

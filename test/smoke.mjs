@@ -43,8 +43,10 @@ try {
   const states = (page) => page.evaluate(() => __states.map(([state]) => state));
   const lasted = (page) => page.evaluate(() => __states.at(-1)[1] - __states[0][1]);
   const until = (page, state) => page.waitForFunction((s) => __states.length && __states.at(-1)[0] === s, state, { timeout: 8000 });
-  const covered = (page) => page.evaluate(() =>
-    getComputedStyle(document.querySelector(".intro")).display !== "none" || getComputedStyle(document.documentElement).overflowY === "hidden");
+  const covered = (page) => page.evaluate(() => {
+    const cover = document.querySelector(".intro"); // só existe na home
+    return !!cover && getComputedStyle(cover).display !== "none" || getComputedStyle(document.documentElement).overflowY === "hidden";
+  });
 
   // cada página aponta para si mesma nos buscadores e nas prévias de link
   for (const path of ["/cv", "/projetos/kronos"]) {
@@ -80,7 +82,8 @@ try {
       window.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super("2031-01-02"); } };
     }));
     assert(await page.evaluate(() => "intro" in document.documentElement.dataset), "a abertura não tocou com storage bloqueado");
-    await page.waitForTimeout(2000);
+    await page.waitForFunction(() => !("intro" in document.documentElement.dataset), null, { timeout: 8000 });
+    assert(!await covered(page), "cobertura presa com storage bloqueado");
     assert(await page.locator("#hero-title").isVisible());
     assert.deepEqual(errors, []);
   }
@@ -99,8 +102,10 @@ try {
 
   // impressão sem rolar e JS que não carrega: todo o texto aparece
   {
-    const { page } = await open("/");
+    const { page } = await open("/?motion=full");
     await page.emulateMedia({ media: "print" });
+    assert.deepEqual(await page.evaluate(() => ["intro" in document.documentElement.dataset, getComputedStyle(document.querySelector(".intro")).display]),
+      [true, "none"], "a abertura sai na impressão");
     await page.waitForTimeout(100);
     assert.equal(await hidden(page), 0, "texto oculto na impressão");
   }
@@ -113,6 +118,9 @@ try {
     await page.waitForTimeout(6000);
     assert.equal(await hidden(page), 0, "texto oculto sem JS");
   }
+
+  // as páginas já testadas seguem animando e roubariam tempo da abertura em 3D
+  for (const context of browser.contexts()) await context.close();
 
   // abertura em 3D: roda até o fim, libera a página sem deslocar nada e não repete na sessão
   {
@@ -153,14 +161,53 @@ try {
       assert.deepEqual(await page.evaluate(() => [sessionStorage.getItem("intro-seen"), location.hash]), ["1", ""]);
       await page.close();
     }
+
+    // sair da home no meio (navegação sem recarregar) encerra, e voltar não mostra a cobertura de novo
+    {
+      const { page, errors } = await open(path, prepare, context);
+      await until(page, "play");
+      await page.evaluate(() => document.querySelector('a[href="/projetos/kronos"]').click());
+      await page.waitForURL("**/projetos/kronos");
+      await page.waitForFunction(() => !document.querySelector(".intro"));
+      await page.waitForTimeout(100);
+      assert.deepEqual(await states(page), ["wait", "play", null], "a abertura continuou fora da home");
+      assert(!await covered(page), "página travada depois de sair da home");
+      assert.equal(await page.evaluate(() => sessionStorage.getItem("intro-seen")), "1");
+      await page.goBack();
+      await page.waitForSelector(".intro", { state: "attached" });
+      assert(!await covered(page), "a cobertura voltou com a home");
+      assert.deepEqual(errors, []);
+    }
     await context.close();
   }
 
   // sem 3D: nível leve, desligado, âncora, sem WebGL e three.js atrasado
+  const check = async ([path, expected, downloads, prepare]) => {
+    let three;
+    const logged = [];
+    const { page, errors } = await open(path, async (p) => {
+      await trackIntro(p);
+      three = watchThree(p);
+      p.on("console", (m) => { if (m.type() === "error") logged.push(m.text()); });
+      await prepare?.(p);
+    });
+    for (let i = 0; downloads && i < 20 && !await three(); i++) await page.waitForTimeout(250);
+    if (expected.length) await until(page, null);
+    await page.waitForTimeout(1500); // tempo para algo indevido aparecer
+    assert.deepEqual(await states(page), expected, path);
+    assert(!await covered(page), `cobertura presa em ${path}`);
+    assert.equal(await three(), downloads, `three.js em ${path}`);
+    if (expected[0] === "lite") assert(await lasted(page) < 1600, "a abertura leve demorou");
+    assert.deepEqual([...errors, ...logged], []);
+    await page.close();
+  };
   await Promise.all([
     ["/?motion=lite", ["lite", null], false],
     ["/?motion=off", [], false],
     ["/?motion=full#projetos", [], false],
+  ].map(check));
+  // uma por vez: com a máquina ocupada, o React chega depois do prazo e nem pede o three.js
+  for (const args of [
     ["/?motion=full", ["wait", "flat", null], true, (p) => p.addInitScript(() => {
       const { getContext } = HTMLCanvasElement.prototype;
       HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return type.startsWith("webgl") ? null : getContext.call(this, type, ...rest); };
@@ -170,22 +217,7 @@ try {
       if (body.includes("WebGLRenderer")) await new Promise((r) => setTimeout(r, 2500));
       await route.fulfill({ response, body });
     })],
-  ].map(async ([path, expected, downloads, prepare]) => {
-    let three;
-    const logged = [];
-    const { page, errors } = await open(path, async (p) => {
-      await trackIntro(p);
-      three = watchThree(p);
-      p.on("console", (m) => { if (m.type() === "error") logged.push(m.text()); });
-      await prepare?.(p);
-    });
-    await page.waitForTimeout(4500);
-    assert.deepEqual(await states(page), expected, path);
-    assert(!await covered(page), `cobertura presa em ${path}`);
-    assert.equal(await three(), downloads, `three.js em ${path}`);
-    if (expected[0] === "lite") assert(await lasted(page) < 1600, "a abertura leve demorou");
-    assert.deepEqual([...errors, ...logged], []);
-  }));
+  ]) await check(args);
   console.log("ok");
 } finally {
   await browser?.close();

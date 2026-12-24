@@ -55,6 +55,9 @@ export type Credential = {
   image?: string;
 };
 
+/** Peça do cubo 3D: `projects` são slugs de `projects`. */
+export type CubePiece = { name: string; note: string; projects: string[] };
+
 export const profile = {
   name: "Eduardo Silva Morishita",
   shortName: "Eduardo Morishita",
@@ -108,11 +111,27 @@ export const profile = {
   skills: {
     "Front-end": ["React", "Next.js", "TypeScript", "JavaScript", "HTML", "CSS", "Tailwind CSS", "shadcn/ui", "HeroUI", "React Hook Form", "Motion", "GSAP"],
     "Back-end": ["Java", "Spring Boot", "Node.js", "APIs REST", "SQL", "Maven"],
-    Linguagens: ["TypeScript", "JavaScript", "Java", "Python", "C", "C#", "C++", "PowerShell"],
+    Linguagens: ["TypeScript", "JavaScript", "Java", "Python", "C", "C#", "C++", "PowerShell", "Rust"],
     "IDEs e IA": ["VS Code", "IntelliJ IDEA", "Cursor", "Antigravity", "Claude Code"],
     Ferramentas: ["Git", "GitHub", "Docker", "Vercel", "Apidog", "Figma", "Arduino"],
     "Gestão e métodos": ["Metodologias ágeis", "Trello", "Miro", "Notion"],
   } as Record<string, string[]>, // CV + GH + GIT + CHAT (lista dada pelo Eduardo: Miro, Cursor, Antigravity, Trello, ágil, Docker, Apidog, Maven) + pastas locais (IntelliJ, VS Code)
+
+  /** Cubo 3D: peças na ordem topo, três do E, três do M; `title` e `intro` são o painel sem seleção. */
+  cube: {
+    title: "Sete peças, uma stack",
+    intro: "Cada peça do cubo é uma tecnologia. Escolha uma para ver onde eu uso.",
+    pieces: [
+      { name: "Git", note: "Versiono todos os meus projetos com Git e GitHub.", projects: [] }, // CHAT
+      { name: "Java", note: "Minha linguagem de back-end, estudada no curso Java com Spring Boot da Rocketseat.", projects: [] }, // CHAT
+      { name: "Spring Boot", note: "Framework que uso para APIs REST, estudado no curso Java com Spring Boot da Rocketseat.", projects: [] }, // CHAT
+      { name: "Rust", note: "Parte nativa do ZeroStackLabs, meu app desktop para Windows em Tauri 2.", projects: [] }, // CHAT
+      { name: "Next.js", note: "Kronos, UsantoosFps e Calculadora Penal Fronteira.", projects: ["kronos", "usantoosfps", "calculadora-penal"] }, // REPO
+      { name: "TypeScript", note: "Interfaces da Kronos e dos sites que entrego como freelancer.", projects: ["kronos", "usantoosfps", "calculadora-penal"] }, // REPO
+      { name: "Python", note: "Curso Linguagem de Programação Python – Básico, da Fundação Bradesco.", projects: [] }, // CV
+    ] as CubePiece[],
+    orbit: ["React", "C#", "SQL", "Docker", "Node.js", "C", "Tailwind CSS"], // CHAT
+  },
 
   softSkills: [
     "Liderança de equipe",

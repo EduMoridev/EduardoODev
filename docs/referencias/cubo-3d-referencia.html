@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intro animada do portfólio</title>
+<meta name="claude:search" content="Protótipo animado de portfólio de desenvolvedor. Na abertura, peças com nomes de tecnologias formam um cubo 3D com as letras E e M, que se abre e revela o site. No meio da página, o mesmo cubo é interativo: arraste para girar, toque em uma peça para ver a tecnologia ou solte todas as peças. Fundo preto e cinza-gelo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#08090a;--ink:#dde3e9;--mid:#a1aab3;--line:#2a2e33}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-behavior:smooth}
+html.lock{overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#site{position:relative;background:var(--bg)}
+nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 max(20px,calc(50vw - 580px))}
+nav .brand{display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px}
+nav svg{width:34px;height:34px;transition:opacity .4s,transform .6s cubic-bezier(.2,1.4,.4,1)}
+nav .brand span{transition:opacity .4s}
+nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0;color:var(--mid)}
+nav ul a{display:flex;align-items:center;min-height:44px}
+nav ul a:hover{color:var(--ink)}
+nav.solid{background:#08090af2}
+.nologo nav svg{opacity:0;transform:scale(.2) rotate(-40deg)}
+.nologo nav .brand span,.nologo nav ul{opacity:0}nav ul{transition:opacity .4s}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btns a{display:flex;align-items:center;height:48px;padding:0 26px;border-radius:24px;font-weight:500;border:1px solid #4a5058}
+.btns a:first-child{background:var(--ink);color:#0b0c0e;border-color:var(--ink)}
+#h1b{display:grid;min-height:100svh;align-items:center;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:56px;padding:96px max(20px,calc(50vw - 580px)) 120px}
+#h1b h1{font-size:clamp(42px,6.4vw,78px);line-height:1.04;letter-spacing:-.045em;font-weight:700;text-wrap:balance}
+#h1b p{color:var(--mid);max-width:46ch;margin:24px 0 30px;font-size:17px}
+.foto{aspect-ratio:4/5;max-height:480px;border-radius:28px;background:linear-gradient(#dde3e9,#aeb6be 55%,#1a1c1f);display:flex;align-items:flex-end;padding:24px;font-weight:500}
+@media(max-width:760px){nav ul{display:none}#h1b{grid-template-columns:minmax(0,1fr);padding-top:110px;gap:36px}.foto{aspect-ratio:5/4;width:100%}}
+</style>
+<div id="site">
+<nav id="nav" aria-label="Principal"><a class="brand" href="#site"><svg viewBox="14 6 92 106" aria-hidden="true"><path fill="#cfd7df" d="M18.43 34 60 10l41.57 24L60 58z"/><path fill="#fff" d="M16.73 37 58.3 61v9.6L25.04 51.4V61L58.3 80.2v9.6L25.04 70.6v9.6L58.3 99.4v9.6L16.73 85z"/><path fill="#8f99a3" d="M61.7 61 103.27 37v48l-8.31 4.8V51.4l-8.32 4.8v38.4l-8.31 4.8V61l-8.32 4.8v38.4L61.7 109z"/></svg><span>Eduardo</span></a>
+<ul><li><a href="#sobre">Sobre</a></li><li><a href="#projetos">Projetos</a></li><li><a href="#contato">Contato</a></li></ul></nav>
+
+<section id="h1b"><div><h1>Construo produtos web do front ao back-end.</h1><p>Software Engineer e desenvolvedor full stack, cofundador da Kronos. Interfaces em React, Next.js e TypeScript; back-end com Java e Spring Boot.</p><div class="btns"><a href="#projetos">Ver projetos</a><a href="#contato">Contato</a></div></div><div class="foto">Sua foto atual entra aqui</div></section>
+
+<style>
+.sec{padding:96px max(20px,calc(50vw - 580px));border-top:1px solid var(--line);scroll-margin-top:40px}
+.sec h2{font-size:clamp(32px,5vw,56px);line-height:1.05;letter-spacing:-.04em;font-weight:600;margin-bottom:28px}
+.sec>p{color:var(--mid);font-size:18px;max-width:62ch}
+.pj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px 32px;padding:26px 0;border-top:1px solid var(--line)}
+.pj h3{font-size:26px;line-height:1.2;letter-spacing:-.02em;font-weight:600}
+.pj p{color:var(--mid)}
+#contato{padding-bottom:180px}
+#contato a{font-size:clamp(20px,3vw,30px);border-bottom:1px solid #4a5058;padding-bottom:4px}
+@media(max-width:700px){.pj{grid-template-columns:minmax(0,1fr)}.sec{padding-block:72px}}
+</style>
+<section class="sec" id="sobre"><h2>Código limpo, soluções reais.</h2><p>Cofundador da Kronos, uma plataforma de agendamentos e reuniões em que construo as interfaces do produto. No back-end, trabalho com Java, Spring Boot e APIs REST.</p></section>
+<style>
+#cubo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px 56px;align-items:center;padding-block:72px}
+#stage{position:relative;height:min(560px,70svh);min-height:420px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage.drag{cursor:grabbing}#stage.hit{cursor:pointer}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+#stage .lb{pointer-events:none}
+#stage>p{position:absolute;left:0;right:0;bottom:6px;z-index:5;text-align:center;color:var(--mid);font-size:15px;pointer-events:none}
+#cubo h2{margin-bottom:22px}
+#info{min-height:112px;border-top:1px solid var(--line);padding-top:20px;margin-bottom:20px}
+#info h3{font-size:26px;line-height:1.2;letter-spacing:-.02em;font-weight:600}
+#info p{color:var(--mid);margin-top:6px}
+#techs{display:flex;flex-wrap:wrap;gap:8px}
+#techs button,#kick{height:44px;padding:0 18px;border-radius:22px;border:1px solid #4a5058;background:none;color:var(--ink);font:500 15px Geist,system-ui,sans-serif;cursor:pointer}
+#techs button[aria-pressed=true]{background:var(--ink);color:#0b0c0e;border-color:var(--ink)}
+#kick{margin-top:20px;background:#1b1f23}
+@media(max-width:860px){#cubo{grid-template-columns:minmax(0,1fr);padding-block:40px 56px;gap:10px}#stage{height:330px;min-height:0;order:2}#info{min-height:104px;padding-top:14px;margin-bottom:12px}#info h3{font-size:22px}#techs{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px;padding:2px 20px;scrollbar-width:none}#techs button{flex:none}#kick{margin-top:14px}#cubo>div:last-child{order:1;display:contents}#cubo h2{order:0;margin:0}#cubo .pan{order:3}}
+</style>
+<section class="sec" id="stack"><h2>Stack &amp; ferramentas.</h2><p>Sua seção atual, com todas as tecnologias, continua aqui sem nenhuma mudança.</p></section>
+<section class="sec" id="cubo"><div id="stage"><svg style="z-index:1" aria-hidden="true"><path id="sb"/></svg><canvas id="cv2" role="img" aria-label="Cubo 3D com as letras E e M, formado por sete tecnologias"></canvas><svg style="z-index:3" aria-hidden="true"><path id="sf"/></svg><p id="hint">Arraste para girar, toque em uma peça</p></div>
+<div><h2>Onde eu uso cada uma.</h2><div class="pan"><div id="info" aria-live="polite"><h3></h3><p></p></div><div id="techs" role="group" aria-label="Tecnologias"></div><button type="button" id="kick">Soltar as peças</button></div></div></section>
+<section class="sec" id="projetos"><h2>Trabalhos selecionados.</h2>
+<div class="pj"><h3>Kronos</h3><p>Plataforma de agendamentos e reuniões, com páginas públicas e videochamada integrada.</p></div>
+<div class="pj"><h3>ZeroStackLabs</h3><p>Otimizador de Windows para jogos, em que cada ajuste pode ser desfeito.</p></div>
+<div class="pj"><h3>UsantoosFps</h3><p>Site institucional para um serviço de otimização remota de PC.</p></div>
+<div class="pj"><h3>Calculadora Penal Fronteira</h3><p>Calculadora de penas para servidores de roleplay.</p></div></section>
+<section class="sec" id="contato"><h2>Vamos conversar.</h2><a href="https://github.com/EduMoridev">github.com/EduMoridev</a></section>
+</div>
+
+<style>
+#scene{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.done #scene{display:none}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+#scene svg,#stage svg{position:absolute;inset:0;width:100%;height:100%}
+#scene path,#stage path{fill:none;stroke:#59616a;stroke-width:1.2}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;font-size:15px;line-height:1;font-weight:500;will-change:transform;opacity:0}
+.lb.o{padding:9px 13px;border-radius:17px;background:#15181b;border:1px solid #3b4148}
+#skip{position:fixed;right:20px;top:12px;z-index:40;display:none;height:44px;padding:0 20px;border-radius:22px;border:1px solid #4a5058;background:#0b0c0e;color:var(--ink);font:500 15px Geist,system-ui,sans-serif;cursor:pointer}
+.playing #skip{display:block}
+#bar{position:fixed;z-index:50;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:28px;background:var(--ink);max-width:calc(100vw - 16px)}
+#bar button{height:44px;padding:0 15px;border:0;border-radius:24px;background:none;color:#24282d;font:500 15px Geist,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+#bar button[aria-pressed=true]{background:#0b0c0e;color:#fff}
+#bar button:focus-visible{outline-color:#0b0c0e;outline-offset:-3px}
+#bar i{width:1px;margin:8px 4px;background:#9aa3ac}
+@media(max-width:420px){#bar button{padding:0 11px;font-size:14px}}
+</style>
+<div id="scene" aria-hidden="true"><svg style="z-index:1"><path id="rb"/></svg><canvas id="cv"></canvas><svg style="z-index:3"><path id="rf"/></svg></div>
+<button id="skip" type="button">Pular</button>
+<div id="bar" role="group" aria-label="Controles do protótipo"><button type="button" id="b1">1. Abertura</button><button type="button" id="b2">2. Cubo no site</button><i></i><button type="button" id="sl" aria-pressed="false">Lento</button></div>
+
+<script type="module">
+const $=i=>document.getElementById(i),root=document.documentElement,scene=$('scene'),site=$('site'),stage=$('stage');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,b)=>cl((t-a)/(b-a));
+const io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,out=x=>1-Math.pow(1-x,3),back=x=>1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2);
+
+// Troque aqui as tecnologias. Ordem: topo, três peças do E, três peças do M
+const TECH=[
+ ['Git','Versiono todos os meus projetos com Git e GitHub.'],
+ ['Java','Linguagem das minhas APIs REST no back-end.'],
+ ['Spring Boot','API de autenticação própria e curso na Rocketseat.'],
+ ['Rust','Telemetria ao vivo do ZeroStackLabs, app desktop em Tauri 2.'],
+ ['Next.js','Kronos, UsantoosFps e Calculadora Penal Fronteira.'],
+ ['TypeScript','Interfaces da Kronos e dos sites que entrego como freelancer.'],
+ ['C#','Falta aqui um projeto seu. Escolha um antes de publicar.']];
+const ORBIT=['React','Python','SQL','Docker','Node.js','C','Tailwind CSS','n8n'];
+// Tempos da abertura, em segundos
+const FLY=.95,SNAP=1.55,ORB=1.65,PULL=2.75,OPEN=3.1,END=3.85;
+
+const hook=[[.03,.03],[.97,.03],[.97,.2],[.2,.2],[.2,.97],[.03,.97]],rc=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
+const SHAPE=[['T',rc(.03,.03,.97,.97),[0,.62]],
+ ['E',hook,[-.64,.5]],['E',rc(.2,.415,.97,.585),[-.68,-.1]],['E',rc(.2,.8,.97,.97),[-.42,-.52]],
+ ['M',hook,[.64,.5]],['M',rc(.415,.2,.585,.97),[.7,-.12]],['M',rc(.8,.2,.97,.97),[.38,-.58]]];
+const mk=(host,n,c)=>{const e=document.createElement('div');e.className='lb '+c;e.textContent=n;e.setAttribute('aria-hidden','true');host.append(e);return e};
+const put=(e,x,y,s,o,z)=>{e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`;e.style.opacity=o;e.style.zIndex=z};
+const arc=(X,Y,x,y,s)=>X>2?`M${x-X} ${y}A${X} ${Y} 0 0 ${s} ${x+X} ${y}`:'';
+
+const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js').catch(()=>null);
+function build(canvas,both){
+  if(!THREE)return null;
+  try{
+    const r=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
+    const s=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,200),cube=new THREE.Group();
+    cam.position.set(50,50,50);cam.lookAt(0,0,0);s.add(cube,new THREE.HemisphereLight('#fff','#6d7680',1.9));
+    const key=new THREE.DirectionalLight('#fff',1.7),flash=new THREE.PointLight('#fff',0,0,0);
+    key.position.set(-2,5,7);flash.position.set(5,5,5);s.add(key,flash);
+    const col={T:'#cbd4dd',E:'#ffffff',M:'#87919b'},faces={};
+    const core=new THREE.Mesh(new THREE.BoxGeometry(1.92,1.92,1.92),new THREE.MeshStandardMaterial({color:'#16191d',roughness:.7}));cube.add(core);
+    const parts=[];
+    for(const side of both?[0,1]:[0])SHAPE.forEach(([f,pts],i)=>{
+      if(side&&f==='T')return;
+      const g=faces[f+side]??=new THREE.Group();g.rotation.y=side*Math.PI;cube.add(g);
+      const c=pts.reduce((a,p)=>[a[0]+p[0]/pts.length,a[1]+p[1]/pts.length],[0,0]);
+      const geo=new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p=>new THREE.Vector2((p[0]-c[0])*2,(c[1]-p[1])*2))),{depth:.1,bevelEnabled:true,bevelSize:.018,bevelThickness:.018,bevelSegments:3});
+      const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col[f],roughness:.38,metalness:.08,emissive:'#9fc4ff',emissiveIntensity:0}));
+      const inner=new THREE.Group(),holder=new THREE.Group(),mover=new THREE.Group();inner.position.set(c[0]*2-1,1-c[1]*2,.97);
+      inner.add(m);holder.add(inner);mover.add(holder);g.add(mover);
+      if(f==='M')holder.rotation.y=Math.PI/2;if(f==='T')holder.rotation.x=-Math.PI/2;
+      m.userData.i=i;
+      parts.push({i,side,mover,m,inner,home:new THREE.Vector3(),n:new THREE.Vector3(+(f==='M'),+(f==='T'),+(f==='E')),p:new THREE.Vector3(),v:new THREE.Vector3(),spin:[Math.sin(i*2.1+side),Math.cos(i*1.7),Math.sin(i+1)]});
+    });
+    s.updateMatrixWorld(true);parts.forEach(p=>p.inner.getWorldPosition(p.home));
+    return{r,s,cam,cube,core,faces,parts,flash,R:new THREE.Vector3(1,0,-1).normalize(),V:new THREE.Vector3(-1,2,-1).normalize(),
+      fit(w,h,x,y,u){r.setSize(w,h,false);cam.left=-x/u;cam.right=(w-x)/u;cam.top=y/u;cam.bottom=-(h-y)/u;cam.updateProjectionMatrix()}};
+  }catch(e){return null}
+}
+const flat=(host,h)=>{const c=document.querySelector('nav svg').cloneNode(true);c.style.cssText=`position:absolute;inset:auto;left:50%;top:47%;width:${h*.87}px;height:${h}px;transform:translate(-50%,-50%);opacity:1;z-index:2`;c.querySelectorAll('path').forEach(p=>p.style.cssText=`stroke:none;fill:${p.getAttribute('fill')}`);host.append(c)};
+let speed=1;
+
+/* ---------- 1. Abertura ---------- */
+{
+const G=build($('cv'),false),pl=TECH.map(p=>mk(scene,p[0],'')),ol=ORBIT.map(n=>mk(scene,n,'o'));
+let W,H,U,cx,cy,t=0,last=0,raf=0,spin=0;
+function size(){W=scene.clientWidth;H=scene.clientHeight;U=W<700?Math.min(W/6.7,H/12):Math.min(86,H/9.5);cx=W/2;cy=H*.47;G?.fit(W,H,cx,cy,U)}
+function draw(){
+  const rx=Math.min(W/2-54,U*4.6),ry=rx*(W<700?.46:.34),pull=io(seg(t,PULL,OPEN)),op=seg(t,OPEN,END),oe=op*op*(3-2*op);
+  const land=out(seg(t,SNAP,SNAP+.35)),orb=seg(t,ORB,ORB+.7);
+  const {cube,core,parts,faces,flash,R,V}=G,calm=seg(t,SNAP,SNAP+.8)*(1-pull);
+  cube.rotation.y=Math.sin(t*.7)*.1*calm+pull*(1-op)*Math.sin(pull*Math.PI)*.5;
+  cube.scale.setScalar(1+(t>SNAP?Math.sin(land*Math.PI)*.09:0)-.1*Math.sin(pull*Math.PI)*(1-op));
+  core.scale.setScalar(t<SNAP-.05||op>0?.0001:1);
+  flash.intensity=t>SNAP?.9*(1-seg(t,SNAP,SNAP+.55)):0;
+  parts.forEach((p,i)=>{
+    const [fx,fy]=SHAPE[i][2],a=back(seg(t,i*.04,.38+i*.04)),k=io(seg(t,FLY+i*.03,SNAP-.12+i*.02)),q=1-k,h=p.home,hx=h.dot(R),hy=h.dot(V);
+    const dx=fx*W/2/U+Math.sin(t*1.3+i)*.06,dy=fy*Math.min(cy,H-cy)/U*.92+Math.cos(t*1.1+i*2)*.06;
+    p.mover.position.set(0,0,0).addScaledVector(R,(dx-hx)*q).addScaledVector(V,(dy-hy)*q);
+    p.m.rotation.set(q*p.spin[0]*.28,q*p.spin[1]*.3,q*p.spin[2]*.22);p.m.scale.setScalar(Math.max(.0001,a));
+    put(pl[i],cx+(dx*q+hx*k)*U,cy-(dy*q+hy*k)*U+U*[1.32,1.2,.8,.8,1.35,1.12,1.12][i],1,seg(t,.12+i*.04,.36+i*.04)*(1-seg(t,FLY,FLY+.2)),4);
+  });
+  const far=Math.max(W,H)/U*.72*oe;
+  for(const [f,a,b] of [['T0',0,1],['E0',-.87,-.5],['M0',.87,-.5]]){faces[f].position.set(0,0,0).addScaledVector(R,a*far).addScaledVector(V,b*far);faces[f].scale.setScalar(1+oe*2.6)}
+  G.r.render(G.s,G.cam);
+  ol.forEach((e,i)=>{const a=spin+i/ol.length*Math.PI*2,z=Math.sin(a),d=(z+1)/2,k=back(seg(t,ORB+i*.03,ORB+.5+i*.03))*(1-pull);
+    put(e,cx+Math.cos(a)*rx*k,cy+(z*ry+U*.15)*k,(.8+.25*d)*Math.max(.01,k),t<ORB?0:(.55+.45*d)*cl(k*1.6),z>0?4:1)});
+  const ex=back(orb)*(1-pull),y0=cy+U*.15*ex;
+  $('rb').setAttribute('d',arc(rx*ex,ry*ex,cx,y0,1));$('rf').setAttribute('d',arc(rx*ex,ry*ex,cx,y0,0));$('rb').style.opacity=$('rf').style.opacity=orb*(1-pull);
+  const rr=oe*Math.hypot(W,H)*1.05;site.style.clipPath=`polygon(${[0,1,2,3,4,5].map(i=>{const a=Math.PI/3*i-Math.PI/2;return`${(cx+Math.cos(a)*rr).toFixed(1)}px ${(cy+Math.sin(a)*rr).toFixed(1)}px`})})`;
+  root.classList.toggle('nologo',t<END-.2);
+}
+function finish(){cancelAnimationFrame(raf);raf=0;root.classList.remove('playing','lock','nologo');root.classList.add('done');site.style.clipPath=''}
+function tick(now){raf=0;const dt=Math.min(.05,(now-last)/1000)*speed;last=now;t+=dt;spin+=dt*(.32+1.1*(1-seg(t,ORB,ORB+1))+5*seg(t,PULL-.2,OPEN));if(t>=END)return finish();draw();raf=requestAnimationFrame(tick)}
+function play(force){
+  finish();if(!G||(reduce.matches&&!force))return;
+  scrollTo({top:0,behavior:'instant'});root.classList.remove('done');root.classList.add('playing','lock','nologo');
+  t=0;spin=.3;last=performance.now();size();draw();raf=requestAnimationFrame(tick);
+}
+$('skip').onclick=finish;
+$('b1').onclick=()=>{history.replaceState(null,'','#abertura');play(true)};
+$('b2').onclick=()=>{finish();history.replaceState(null,'','#cubo');$('cubo').scrollIntoView()};
+$('sl').onclick=e=>{speed=speed===1?.4:1;e.currentTarget.setAttribute('aria-pressed',speed!==1)};
+addEventListener('resize',()=>{if(raf){size();draw()}});
+if(location.hash&&location.hash!=='#abertura'){finish();$(location.hash.slice(1))?.scrollIntoView()}else play(false);
+}
+
+/* ---------- 2. Cubo interativo no meio do site ---------- */
+{
+const G=build($('cv2'),true),ol=ORBIT.map(n=>mk(stage,n,'o'));
+if(!G)flat(stage,200);
+let W=1,H=1,U=1,cx=0,cy=0,sel=-1,yaw=0,pitch=0,vy=0,vp=0,spin=.3,raf=0,last=0,seen=false,held=null,idle=9,home=0;
+const [h3,txt]=[$('info').children[0],$('info').children[1]];
+$('techs').innerHTML=TECH.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${x[0]}</button>`).join('');
+function pick(i,turn){
+  sel=i;h3.textContent=i<0?'Sete peças, uma stack':TECH[i][0];txt.textContent=i<0?'Cada peça do cubo é uma tecnologia. Escolha uma para ver onde eu uso.':TECH[i][1];
+  for(const b of $('techs').children)b.setAttribute('aria-pressed',+b.dataset.i===i);
+  if(turn){idle=9;$('techs').children[i]?.scrollIntoView({block:'nearest',inline:'center'})}wake();
+}
+function kick(){if(!G)return;G.parts.forEach(p=>{p.v.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(9).addScaledVector(p.n,(p.n.y?7:10)+Math.random()*4)});pick(-1);vy+=2.4;idle=0;if(reduce.matches)G.parts.forEach(p=>p.v.set(0,0,0));wake()}
+function size(){W=stage.clientWidth;H=stage.clientHeight;U=Math.min(W/6.3,H/6.6,92);cx=W/2;cy=H*.47;G?.fit(W,H,cx,cy,U)}
+function step(dt){
+  const still=reduce.matches;
+  if(!held){
+    idle+=dt;yaw+=vy*dt;pitch+=vp*dt;const f=Math.exp(-2.6*dt);vy*=f;vp*=f;
+    pitch+=(0-pitch)*(1-Math.exp(-2.2*dt));
+    if(idle>1.6){home=Math.round(yaw/Math.PI)*Math.PI;const w=still?0:Math.sin(performance.now()/1500)*.12;yaw+=(home+w-yaw)*(still?1:1-Math.exp(-3*dt))}
+  }
+  pitch=cl(pitch,-.55,.75);if(!still)spin+=dt*.28;
+  G.parts.forEach(p=>{
+    const a=yaw+p.side*Math.PI,on=p.i===sel&&(p.n.y>0||p.n.x*(Math.cos(a)-Math.sin(a))+p.n.z*(Math.sin(a)+Math.cos(a))>0),goal=on?.62:0;
+    if(still){p.p.copy(p.n).multiplyScalar(goal);p.v.set(0,0,0)}
+    else for(let n=0;n<2;n++){const d=dt/2;p.v.addScaledVector(p.p,-(p.i===sel?46:26)*d).addScaledVector(p.n,goal*46*d).multiplyScalar(Math.exp(-(p.i===sel?5.2:3.4)*d));p.p.addScaledVector(p.v,d);const z=p.p.dot(p.n);if(z<0){p.p.addScaledVector(p.n,-z);p.v.addScaledVector(p.n,-1.35*Math.min(0,p.v.dot(p.n)))}}
+    p.mover.position.copy(p.p);const off=Math.max(0,p.p.length()-goal);
+    p.m.rotation.set(off*p.spin[0]*.55,off*p.spin[1]*.55,off*p.spin[2]*.4);
+    const e=on?.28:p.i===over?.14:0;p.m.material.emissiveIntensity+=(e-p.m.material.emissiveIntensity)*(still?1:.2);
+  });
+}
+let over=-1;
+function draw(){
+  G.cube.rotation.set(0,0,0);G.cube.rotateOnWorldAxis(G.V0??=new THREE.Vector3(0,1,0),yaw);G.cube.rotateOnWorldAxis(G.R,pitch);
+  G.r.render(G.s,G.cam);
+  const rx=Math.min(W/2-54,U*3.7),ry=rx*Math.max(.12,.4+pitch*.5),y0=cy+U*.1;
+  ol.forEach((e,i)=>{const a=spin-yaw+i/ol.length*Math.PI*2,z=Math.sin(a),d=(z+1)/2;put(e,cx+Math.cos(a)*rx,y0+z*ry,.8+.22*d,.55+.45*d,z>0?4:1)});
+  $('sb').setAttribute('d',arc(rx,ry,cx,y0,1));$('sf').setAttribute('d',arc(rx,ry,cx,y0,0));
+}
+function tick(now){raf=0;const dt=Math.min(.04,(now-last)/1000)*speed;last=now;step(dt);draw();if(seen&&!reduce.matches)raf=requestAnimationFrame(tick)}
+function wake(){if(G&&!raf&&seen){last=performance.now();raf=requestAnimationFrame(tick)}}
+const ray=THREE&&new THREE.Raycaster(),pt=THREE&&new THREE.Vector2();
+function at(e){const b=stage.getBoundingClientRect();pt.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);ray.setFromCamera(pt,G.cam);const h=ray.intersectObjects([G.core,...G.parts.map(p=>p.m)])[0];return h?h.object.userData.i??-1:-2}
+if(G){
+  stage.onpointerdown=e=>{if(e.button)return;held={x:e.clientX,y:e.clientY,t:e.timeStamp,d:0};vy=vp=0;idle=0;stage.setPointerCapture(e.pointerId);stage.classList.add('drag');wake()};
+  stage.onpointermove=e=>{
+    if(!held){if(e.pointerType==='mouse'){over=at(e);stage.classList.toggle('hit',over>=0);wake()}return}
+    const dx=e.clientX-held.x,dy=e.clientY-held.y,dt=Math.max(8,e.timeStamp-held.t)/1000;
+    held.d+=Math.abs(dx)+Math.abs(dy);yaw+=dx*.011;pitch+=dy*.006;vy=cl(dx*.011/dt,-9,9);vp=cl(dy*.006/dt,-3,3);held.x=e.clientX;held.y=e.clientY;held.t=e.timeStamp;wake()};
+  stage.onpointerup=e=>{if(!held)return;const tap=held.d<8;if(e.timeStamp-held.t>90)vy=vp=0;held=null;stage.classList.remove('drag');if(tap){const i=at(e);if(i>=0)pick(i===sel?-1:i);else if(i===-1)kick();else pick(-1)}wake()};
+  stage.onpointercancel=()=>{held=null;stage.classList.remove('drag');wake()};
+  stage.onpointerleave=()=>{over=-1;stage.classList.remove('hit');wake()};
+}else{$('hint').hidden=true;$('kick').hidden=true}
+$('techs').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;pick(i===sel?-1:i,true)}};
+$('kick').onclick=kick;
+new ResizeObserver(()=>{size();if(G)draw()}).observe(stage);
+new IntersectionObserver(([e])=>{seen=e.isIntersecting;wake()}).observe(stage);
+size();pick(-1);if(G){step(0);draw()}
+}
+
+const nb=()=>{const y=scrollY,c=$('cubo').getBoundingClientRect(),on=c.top<innerHeight*.6&&c.bottom>innerHeight*.3;$('nav').classList.toggle('solid',y>80);$('b1').setAttribute('aria-pressed',y<innerHeight*.5);$('b2').setAttribute('aria-pressed',on)};
+addEventListener('scroll',nb,{passive:true});nb();
+</script>
+</body>
+</html>

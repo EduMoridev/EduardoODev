@@ -33,6 +33,23 @@ try {
     if (path !== "/cv") assert.equal(await page.getAttribute('meta[property="og:title"]', "content"), "Kronos");
   }
 
+  // a stack do HTML do servidor não muda (os painéis novos leem do mesmo profile)
+  {
+    const { page } = await open("/cv");
+    const stack = await page.evaluate((html) => Object.fromEntries(
+      [...new DOMParser().parseFromString(html, "text/html").querySelectorAll("#stack h3")].map((h) =>
+        [h.textContent, [...h.parentElement.querySelectorAll("li > span:last-child")].map((e) => e.textContent)]),
+    ), await (await fetch(URL)).text());
+    assert.deepEqual(stack, {
+      "Front-end": ["React", "Next.js", "TypeScript", "JavaScript", "HTML", "CSS", "Tailwind CSS", "shadcn/ui", "HeroUI", "React Hook Form", "Motion", "GSAP"],
+      "Back-end": ["Java", "Spring Boot", "Node.js", "APIs REST", "SQL", "Maven"],
+      Linguagens: ["TypeScript", "JavaScript", "Java", "Python", "C", "C#", "C++", "PowerShell", "Rust"],
+      "IDEs e IA": ["VS Code", "IntelliJ IDEA", "Cursor", "Antigravity", "Claude Code"],
+      Ferramentas: ["Git", "GitHub", "Docker", "Vercel", "Apidog", "Figma", "Arduino"],
+      "Gestão e métodos": ["Metodologias ágeis", "Trello", "Miro", "Notion"],
+    });
+  }
+
   // cookies bloqueados e virada de ano: a home abre sem erro
   {
     const { page, errors } = await open("/", (p) => p.addInitScript(() => {

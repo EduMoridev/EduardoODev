@@ -29,6 +29,6 @@ Portfólio pessoal de Eduardo Silva Morishita (Next.js 16 · React 19 · TypeScr
 - `src/app/llms.txt/route.ts`, `robots.ts`, `sitemap.ts` — camada para buscadores/IA
 - `src/lib/cube/scene.ts` — cena three.js do cubo (`createCube`; devolve `null` sem WebGL2)
 - `src/components/cube` — `CubeMark` (marca em SVG), `Orbit` (anel de nomes) e `CubeStage` (cubo interativo e painel)
-- `src/components/sections/CubeShowcase.tsx` — seção do cubo na home; textos em `profile.cube`
+- `src/components/sections/CubeShowcase.tsx` — seção do cubo na home; textos das peças e do painel em `profile.cube`
 - `src/components/Intro.tsx` — abertura da home; estados de `<html data-intro>` em `src/lib/motion/level.ts`
 - `src/components/HeroBadge.tsx` — crachá reativo (inclinação, revelação de cor, arrasto elástico)

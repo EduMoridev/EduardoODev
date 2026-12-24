@@ -128,6 +128,8 @@ export function createCube(canvas: HTMLCanvasElement, bothSides: boolean): CubeS
       // O contexto sobrevive no canvas: devolve o estado padrão para o próximo createCube
       renderer.resetState();
       renderer.dispose();
+      // O canvas continua na página e seguraria a memória de vídeo do último tamanho
+      canvas.width = canvas.height = 1;
     },
   };
 }

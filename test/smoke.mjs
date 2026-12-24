@@ -43,6 +43,21 @@ try {
   const seen = (p) => p.addInitScript(() => sessionStorage.setItem("intro-seen", "1"));
   const states = (page) => page.evaluate(() => __states.map(([state]) => state));
   const lasted = (page) => page.evaluate(() => __states.at(-1)[1] - __states[0][1]);
+  // a abertura em 3D tocou? Em máquina lenta ela perde o prazo de 1,2 s e vira "flat"
+  const plays = async (page) => {
+    await page.waitForFunction(() => __states.some(([s]) => s === "play" || s === "flat"), null, { timeout: 8000 });
+    return !(await states(page)).includes("flat");
+  };
+  // abre em até 3 páginas novas até `ready`: um atraso da máquina passa, um defeito falha nas três
+  const openInTime = async (ready, path, prepare, context) => {
+    for (let i = 0; i < 3; i++) {
+      const opened = await open(path, prepare, context);
+      if (await ready(opened.page)) return opened;
+      assert.deepEqual(opened.errors, []);
+      await opened.page.close();
+    }
+    assert.fail(`o 3D perdeu o prazo da abertura 3 vezes em ${path}: abertura quebrada ou máquina lenta demais`);
+  };
   const until = (page, state) => page.waitForFunction((s) => __states.length && __states.at(-1)[0] === s, state, { timeout: 8000 });
   const covered = (page) => page.evaluate(() => {
     const cover = document.querySelector(".intro"); // só existe na home
@@ -129,12 +144,12 @@ try {
 
   // cookies bloqueados e virada de ano: a home abre sem erro
   {
-    const { page, errors } = await open("/", (p) => p.addInitScript(() => {
+    const { page, errors } = await open("/", async (p) => { await trackIntro(p); await p.addInitScript(() => {
       Object.defineProperty(window, "sessionStorage", { get() { throw new DOMException("denied", "SecurityError"); } });
       const RealDate = Date;
       window.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super("2031-01-02"); } };
-    }));
-    assert(await page.evaluate(() => "intro" in document.documentElement.dataset), "a abertura não tocou com storage bloqueado");
+    }); });
+    assert((await states(page))[0], "a abertura não tocou com storage bloqueado");
     await page.waitForFunction(() => !("intro" in document.documentElement.dataset), null, { timeout: 8000 });
     assert(!await covered(page), "cobertura presa com storage bloqueado");
     assert(await page.locator("#hero-title").isVisible());
@@ -155,10 +170,15 @@ try {
 
   // impressão sem rolar e JS que não carrega: todo o texto aparece
   {
-    const { page } = await open("/?motion=full");
+    const { page } = await open("/?motion=full", seen);
+    // estado posto à mão: a abertura de verdade pode já ter acabado aqui
+    const display = () => page.evaluate(() => {
+      document.documentElement.dataset.intro = "wait";
+      return getComputedStyle(document.querySelector(".intro")).display;
+    });
+    assert.equal(await display(), "block", "a abertura não aparece na tela");
     await page.emulateMedia({ media: "print" });
-    assert.deepEqual(await page.evaluate(() => ["intro" in document.documentElement.dataset, getComputedStyle(document.querySelector(".intro")).display]),
-      [true, "none"], "a abertura sai na impressão");
+    assert.equal(await display(), "none", "a abertura sai na impressão");
     await page.waitForTimeout(100);
     assert.equal(await hidden(page), 0, "texto oculto na impressão");
   }
@@ -185,9 +205,8 @@ try {
     await until(warm.page, null);
     await warm.page.close();
 
-    const { page, errors } = await open(path, prepare, context);
+    const { page, errors } = await openInTime(plays, path, prepare, context);
     const edge = () => page.evaluate(() => document.querySelector("header").getBoundingClientRect().right);
-    await until(page, "play");
     assert(await covered(page));
     const before = await edge();
     await until(page, null);
@@ -206,8 +225,7 @@ try {
 
     // "Pular" e Esc encerram na hora
     for (const skip of [(b) => b.click(), (b) => b.page().keyboard.press("Escape")]) {
-      const { page } = await open(path, prepare, context), button = page.getByRole("button", { name: "Pular" });
-      await until(page, "play");
+      const { page } = await openInTime(plays, path, prepare, context), button = page.getByRole("button", { name: "Pular" });
       assert((await button.boundingBox()).height >= 44);
       await skip(button);
       assert(!await covered(page), "pular não encerrou");
@@ -217,8 +235,7 @@ try {
 
     // sair da home no meio (navegação sem recarregar) encerra, e voltar não mostra a cobertura de novo
     {
-      const { page, errors } = await open(path, prepare, context);
-      await until(page, "play");
+      const { page, errors } = await openInTime(plays, path, prepare, context);
       await page.evaluate(() => document.querySelector('a[href="/projetos/kronos"]').click());
       await page.waitForURL("**/projetos/kronos");
       await page.waitForFunction(() => !document.querySelector(".intro"));
@@ -307,13 +324,17 @@ try {
   const check = async ([path, expected, downloads, prepare]) => {
     let three;
     const logged = [];
-    const { page, errors } = await open(path, async (p) => {
+    // depois do prazo, o React nem pede o three.js
+    const asked = async (page) => {
+      for (let i = 0; downloads && i < 20 && !await three(); i++) await page.waitForTimeout(250);
+      return !downloads || three();
+    };
+    const { page, errors } = await openInTime(asked, path, async (p) => {
       await trackIntro(p);
       three = watchThree(p);
       p.on("console", (m) => { if (m.type() === "error") logged.push(m.text()); });
       await prepare?.(p);
     });
-    for (let i = 0; downloads && i < 20 && !await three(); i++) await page.waitForTimeout(250);
     if (expected.length) await until(page, null);
     await page.waitForTimeout(1500); // tempo para algo indevido aparecer
     assert.deepEqual(await states(page), expected, path);

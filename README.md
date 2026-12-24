@@ -40,7 +40,7 @@ Arquivos que você precisa colocar em `public/`:
 | Efeito | Arquivo | Notas |
 |---|---|---|
 | Abertura: peças com nomes de tecnologias formam o cubo, que se abre e revela o site | `components/Intro.tsx` | three.js; em `lite`, marca animada em CSS |
-| Cubo interativo: girar, tocar numa peça, soltar as peças | `components/sections/CubeShowcase.tsx` + `components/cube/` | cena em `lib/cube/scene.ts`; textos em `profile.cube` |
+| Cubo interativo: girar, tocar numa peça, soltar as peças | `components/sections/CubeShowcase.tsx` + `components/cube/` (`CubeStage.tsx`; marca parada em `CubeMark.tsx`) | cena em `lib/cube/scene.ts`; textos das peças e do painel em `profile.cube` |
 | Feixes verticais que se inclinam para o cursor | `components/background/LightStripes.tsx` | canvas 2D, 64 faixas |
 | Crachá: inclina, revela a cor da foto, arrasto elástico | `components/HeroBadge.tsx` + `.spotlight` | Framer Motion; no toque arrasta só na horizontal |
 | Letreiro atrás do crachá, títulos por máscara, foco nos vizinhos, projetos empilhados | `globals.css` (`.marquee`, `.reveal-mask`, `.stage`, `.stack`) | só CSS |

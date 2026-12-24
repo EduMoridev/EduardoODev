@@ -16,7 +16,7 @@ type Stripe = { x: number; w: number; len: number; a: number; phase: number; fil
 export function LightStripes() {
   const ref = useRef<HTMLCanvasElement>(null);
   const [level, setLevel] = useState<"full" | "lite" | "off" | null>(null);
-  const state = useRef({ w: 0, h: 0, dpr: 1, mx: 0.7, tx: 0.7, scroll: 0, stripes: [] as Stripe[] });
+  const state = useRef({ w: 0, h: 0, dpr: 1, mx: 0.7, tx: 0.7, scroll: 0, intro: -Infinity, stripes: [] as Stripe[] });
 
   useEffect(() => { setLevel(getMotionLevel()); }, []);
 
@@ -56,6 +56,7 @@ export function LightStripes() {
   useLoop(level === "full", (dt, time) => {
     const c = ref.current; if (!c) return;
     const g = c.getContext("2d")!, s = state.current, { w, h, dpr } = s;
+    if (document.documentElement.dataset.intro) s.intro = time;
     s.mx += (s.tx - s.mx) * (1 - Math.exp(-dt * 3)); // persegue o mouse com atraso
 
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -72,7 +73,8 @@ export function LightStripes() {
       g.moveTo(top, 0); g.lineTo(top + sw, 0); g.lineTo(bottom + sw, len); g.lineTo(bottom, len);
       g.fill();
     }
-  }, () => setLevel("lite"));
+    // lentidão da abertura, ou contada até 3 s depois dela, não apaga os feixes da visita inteira
+  }, () => performance.now() / 1000 - state.current.intro < 3 || setLevel("lite"));
 
   if (level === "lite") {
     return <div aria-hidden className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(60%_50%_at_75%_0%,rgb(221_227_233/0.08),transparent_70%)]" />;

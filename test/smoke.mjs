@@ -293,6 +293,26 @@ try {
     await page.close();
   }));
 
+  // lentidão só na abertura não desliga os feixes do fundo; lentidão que continua depois dela desliga
+  {
+    const { page } = await openInTime(plays, "/?motion=full", async (p) => {
+      await trackIntro(p);
+      await p.addInitScript(() => {
+        const native = window.requestAnimationFrame.bind(window);
+        window.__slow = true;
+        window.requestAnimationFrame = (frame) => (__slow ? setTimeout(() => frame(performance.now()), 40) : native(frame));
+        addEventListener("intro-end", () => { window.__slow = false; });
+      });
+    });
+    const stripes = page.locator("canvas.fixed");
+    await until(page, null);
+    await page.waitForTimeout(3500);
+    assert.equal(await stripes.count(), 1, "a abertura desligou os feixes do fundo");
+    await page.evaluate(() => { window.__slow = true; });
+    await stripes.waitFor({ state: "detached", timeout: 8000 });
+    await page.close();
+  }
+
   // máquina lenta (quadros de 40 ms): o cubo sai, não volta sozinho e só o nível leve oferece de novo
   await Promise.all(["full", "lite"].map(async (motion) => {
     const { page, errors } = await open(`/?motion=${motion}`, async (p) => {

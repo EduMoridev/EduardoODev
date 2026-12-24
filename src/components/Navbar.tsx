@@ -31,7 +31,7 @@ export const Navbar = () => {
     >
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-8">
         <a href="#inicio" className="group flex items-center gap-2">
-          <CubeMark className="size-8 text-ice transition-transform duration-300 group-hover:scale-105" />
+          <CubeMark className="nav-logo size-8 text-ice group-hover:scale-105" />
           <span className="text-sm font-bold tracking-widest text-ice">{profile.shortName.split(" ")[0].toUpperCase()}</span>
         </a>
 

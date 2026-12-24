@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CubeMark } from "@/components/cube/CubeMark";
+import { arc, Orbit, place } from "@/components/cube/Orbit";
 import { profile } from "@/content/profile";
 import type { CubeScene, Face } from "@/lib/cube/scene";
 import { useLoop } from "@/lib/motion/useLoop";
@@ -17,17 +18,11 @@ const seg = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a)
 const inOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2);
 const out = (x: number) => 1 - (1 - x) ** 3;
 const back = (x: number) => 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2;
-const arc = (rx: number, ry: number, x: number, y: number, sweep: number) => (rx > 2 ? `M${x - rx} ${y}A${rx} ${ry} 0 0 ${sweep} ${x + rx} ${y}` : "");
-const place = ({ style }: HTMLElement, x: number, y: number, scale: number, opacity: number, z: number) => {
-  style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${scale})`;
-  style.opacity = `${opacity}`;
-  style.zIndex = `${z}`;
-};
 
 /** Devolve a função que desenha o próximo quadro da abertura; no fim, ela chama `__intro.end()`. */
 function choreograph(root: HTMLElement, { cube, core, faces, parts, flash, R, V, fit, render }: CubeScene) {
   const all = <T extends Element>(selector: string) => [...root.querySelectorAll<T>(selector)];
-  const names = all<HTMLElement>(".intro-name"), pills = all<HTMLElement>(".intro-pill"), arcs = all<SVGPathElement>(".intro-arc");
+  const names = all<HTMLElement>(".intro-name"), pills = all<HTMLElement>(".orbit-pill"), arcs = all<SVGPathElement>(".orbit-arc");
   const cover = root.querySelector<HTMLElement>(".intro-cover")!;
   let W = 0, H = 0, U = 0, cx = 0, cy = 0, t = 0, spin = 0.3;
 
@@ -147,17 +142,10 @@ export function Intro() {
       <div aria-hidden="true">
         <div className="intro-cover absolute inset-0 bg-obsidian" />
         <CubeMark className="intro-mark absolute left-1/2 top-[47%] h-50 -translate-1/2 overflow-visible" />
-        {[1, 3].map((z) => (
-          <svg key={z} className="absolute inset-0 size-full" style={{ zIndex: z }}>
-            <path className="intro-arc fill-none stroke-ice-mute/50 stroke-[1.2]" />
-          </svg>
-        ))}
+        <Orbit names={profile.cube.orbit} />
         <canvas className="absolute inset-0 z-[2] size-full" />
         {profile.cube.pieces.map(({ name }) => (
           <span key={name} className="intro-name absolute left-0 top-0 whitespace-nowrap text-[15px] font-medium leading-none opacity-0">{name}</span>
-        ))}
-        {profile.cube.orbit.map((name) => (
-          <span key={name} className="intro-pill absolute left-0 top-0 whitespace-nowrap rounded-full border border-obsidian-line bg-obsidian-soft px-3 py-2 text-[15px] font-medium leading-none opacity-0">{name}</span>
         ))}
       </div>
       <button type="button" className="press absolute right-5 top-3 z-[5] h-11 cursor-pointer rounded-full border border-ice/20 bg-obsidian px-5 text-[15px] font-medium text-ice hover:border-ice/60">

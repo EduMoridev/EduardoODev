@@ -74,6 +74,47 @@ try {
     });
   }
 
+  // painel do cubo: tudo no HTML do servidor; sem 3D, os botões trocam a nota sem deslocar a página
+  {
+    const { page, errors } = await open("/?motion=lite", (p) => p.addInitScript(() => sessionStorage.setItem("intro-seen", "1")));
+    const server = await page.evaluate((html) => {
+      const all = [...new DOMParser().parseFromString(html, "text/html").querySelectorAll("#cubo [aria-live] > div")];
+      return all.map((e) => [e.hidden, e.querySelector("h3").textContent, !!e.querySelector("p").textContent, [...e.querySelectorAll("a")].map((a) => a.getAttribute("href").replace("/projetos/", "")).join()]);
+    }, await (await fetch(URL)).text());
+    const used = "kronos,usantoosfps,calculadora-penal";
+    assert.deepEqual(server, [
+      [false, "Sete peças, uma stack", true, ""], [true, "Git", true, ""], [true, "Java", true, ""], [true, "Spring Boot", true, ""],
+      [true, "Rust", true, ""], [true, "Next.js", true, used], [true, "TypeScript", true, used], [true, "Python", true, ""],
+    ]);
+
+    const buttons = page.locator('#cubo [role="group"] button'), row = page.locator('#cubo [role="group"]');
+    for (const width of [360, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await buttons.first().evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+      const measure = () => row.evaluate((e) => [scrollY, e.getBoundingClientRect().top, document.documentElement.scrollHeight]);
+      const rest = await measure();
+      for (const button of await buttons.all()) {
+        await button.evaluate((e) => { e.focus({ preventScroll: true }); e.click(); });
+        const name = await button.textContent();
+        assert.deepEqual(await page.locator("#cubo h3:visible").allTextContents(), [name]);
+        assert.deepEqual(await page.locator('#cubo [aria-pressed="true"]').allTextContents(), [name]);
+        assert.equal(await page.evaluate(() => document.activeElement.textContent), name, "a escolha tirou o foco do botão");
+        assert.deepEqual(await measure(), rest, `${name} deslocou a página em ${width} px`);
+        assert((await button.boundingBox()).height >= 44);
+      }
+      await page.waitForFunction(() => { // a fileira rola até o botão escolhido
+        const b = document.querySelector('#cubo [aria-pressed="true"]').getBoundingClientRect();
+        return b.left >= 0 && b.right <= innerWidth;
+      });
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `rolagem horizontal em ${width} px`);
+      await buttons.last().click();
+      assert.deepEqual(await page.locator("#cubo h3:visible").allTextContents(), ["Sete peças, uma stack"], "o segundo clique não soltou a peça");
+    }
+    assert(!await page.getByRole("button", { name: "Soltar as peças" }).isVisible());
+    assert(!await page.getByText("Arraste para girar").isVisible());
+    assert.deepEqual(errors, []);
+  }
+
   // cookies bloqueados e virada de ano: a home abre sem erro
   {
     const { page, errors } = await open("/", (p) => p.addInitScript(() => {
@@ -204,7 +245,7 @@ try {
   await Promise.all([
     ["/?motion=lite", ["lite", null], false],
     ["/?motion=off", [], false],
-    ["/?motion=full#projetos", [], false],
+    ["/?motion=full#sobre", [], false],
   ].map(check));
   // uma por vez: com a máquina ocupada, o React chega depois do prazo e nem pede o three.js
   for (const args of [
@@ -218,6 +259,64 @@ try {
       await route.fulfill({ response, body });
     })],
   ]) await check(args);
+
+  // cubo em 3D: só carrega perto da seção; tocar, arrastar e soltar as peças
+  {
+    let three;
+    const { page, errors } = await open("/?motion=full&degrade=0", async (p) => {
+      three = watchThree(p);
+      await p.addInitScript(() => sessionStorage.setItem("intro-seen", "1"));
+    });
+    const canvas = page.locator("#cubo canvas"), kick = page.getByRole("button", { name: "Soltar as peças" });
+    const pressed = () => page.locator('#cubo [aria-pressed="true"]').allTextContents();
+    await page.waitForTimeout(1500);
+    assert(!await three(), "three.js baixado longe da seção");
+    await page.locator("#cubo").evaluate((e) => e.scrollIntoView({ behavior: "instant" }));
+    await kick.waitFor();
+    assert(await three(), "three.js não foi baixado perto da seção");
+
+    // largura e altura do desenho, em unidades do cubo; lido no mesmo quadro em que foi pintado
+    const box = await canvas.boundingBox(), unit = Math.min(box.width / 6.3, box.height / 6.6, 92);
+    const size = () => canvas.evaluate((c, unit) => new Promise((done) => requestAnimationFrame(() => {
+      const copy = Object.assign(document.createElement("canvas"), { width: c.clientWidth, height: c.clientHeight }), g = copy.getContext("2d");
+      g.drawImage(c, 0, 0, copy.width, copy.height);
+      const { data } = g.getImageData(0, 0, copy.width, copy.height), xs = [], ys = [];
+      for (let i = 3; i < data.length; i += 4) if (data[i] > 128) { const p = (i - 3) / 4; xs.push(p % copy.width); ys.push(Math.floor(p / copy.width)); }
+      const span = (a) => (a.reduce((m, v) => Math.max(m, v), 0) - a.reduce((m, v) => Math.min(m, v), Infinity)) / unit;
+      done([span(xs), span(ys)]);
+    })), unit);
+    const until = async (test, message) => {
+      let now;
+      for (let i = 0; i < 80; i++) { now = await size(); if (test(now)) return; await page.waitForTimeout(100); }
+      assert.fail(`${message}: ${now}`);
+    };
+    const rest = ([w, h]) => w > 2.7 && w < 3.1 && h > 3.1 && h < 3.4;
+    await until(rest, "o cubo não apareceu montado");
+
+    const x = box.x + box.width / 2, y = box.y + box.height * 0.47, top = y - unit * 0.9;
+    await page.mouse.click(x, top);
+    assert.deepEqual(await pressed(), ["Git"], "tocar na peça não a escolheu");
+    await until(([, h]) => h > 3.55, "a peça escolhida não saltou");
+    await page.mouse.click(x, top - unit * 0.3);
+    assert.deepEqual(await pressed(), [], "tocar de novo não soltou a escolha");
+    await until(rest, "a peça não voltou");
+
+    await page.mouse.move(x, top);
+    await page.mouse.down();
+    await page.mouse.move(x + 71, top, { steps: 6 }); // 0,78 rad: o cubo fica de quina
+    await until(([w]) => w < 2.6, "arrastar não girou o cubo");
+    await page.mouse.up();
+    assert.deepEqual(await pressed(), [], "arrastar escolheu uma peça");
+    await until(rest, "o cubo não voltou à posição de leitura");
+
+    await page.getByRole("button", { name: "Git" }).click();
+    await kick.click();
+    assert.deepEqual(await pressed(), []);
+    await until(([w, h]) => w > 4 && h > 4, "as peças não se soltaram");
+    await until(rest, "as peças não voltaram");
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
   console.log("ok");
 } finally {
   await browser?.close();

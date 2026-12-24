@@ -6,6 +6,7 @@ import { SideNav } from "@/components/SideNav";
 import { About } from "@/components/sections/About";
 import { Certificates } from "@/components/sections/Certificates";
 import { Contact } from "@/components/sections/Contact";
+import { CubeShowcase } from "@/components/sections/CubeShowcase";
 import { Experience } from "@/components/sections/Experience";
 import { Hero } from "@/components/sections/Hero";
 import { Projects } from "@/components/sections/Projects";
@@ -26,6 +27,7 @@ export default function Home() {
         <About />
         <Experience />
         <Skills />
+        <CubeShowcase />
         <Projects />
         <Certificates />
         <Contact />

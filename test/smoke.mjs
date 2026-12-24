@@ -285,13 +285,13 @@ try {
       const span = (a) => (a.reduce((m, v) => Math.max(m, v), 0) - a.reduce((m, v) => Math.min(m, v), Infinity)) / unit;
       done([span(xs), span(ys)]);
     })), unit);
-    const until = async (test, message) => {
-      let now;
-      for (let i = 0; i < 80; i++) { now = await size(); if (test(now)) return; await page.waitForTimeout(100); }
+    const until = async (test, message, times = 1) => { // `times` leituras seguidas
+      let now, ok = 0;
+      for (let i = 0; i < 80; i++) { now = await size(); ok = test(now) ? ok + 1 : 0; if (ok === times) return; await page.waitForTimeout(100); }
       assert.fail(`${message}: ${now}`);
     };
     const rest = ([w, h]) => w > 2.7 && w < 3.1 && h > 3.1 && h < 3.4;
-    await until(rest, "o cubo não apareceu montado");
+    await until(rest, "o cubo não apareceu montado", 5);
 
     const x = box.x + box.width / 2, y = box.y + box.height * 0.47, top = y - unit * 0.9;
     await page.mouse.click(x, top);
@@ -299,7 +299,7 @@ try {
     await until(([, h]) => h > 3.55, "a peça escolhida não saltou");
     await page.mouse.click(x, top - unit * 0.3);
     assert.deepEqual(await pressed(), [], "tocar de novo não soltou a escolha");
-    await until(rest, "a peça não voltou");
+    await until(rest, "a peça não voltou", 5);
 
     await page.mouse.move(x, top);
     await page.mouse.down();
@@ -307,13 +307,16 @@ try {
     await until(([w]) => w < 2.6, "arrastar não girou o cubo");
     await page.mouse.up();
     assert.deepEqual(await pressed(), [], "arrastar escolheu uma peça");
-    await until(rest, "o cubo não voltou à posição de leitura");
+    await until(rest, "o cubo não voltou à posição de leitura", 5);
 
-    await page.getByRole("button", { name: "Git" }).click();
-    await kick.click();
-    assert.deepEqual(await pressed(), []);
-    await until(([w, h]) => w > 4 && h > 4, "as peças não se soltaram");
-    await until(rest, "as peças não voltaram");
+    // o botão e o miolo (no vão entre as barras do E) soltam tudo
+    for (const release of [() => kick.click(), () => page.mouse.click(x - unit * 0.54, y + unit * 0.16)]) {
+      await page.getByRole("button", { name: "Git" }).click();
+      await release();
+      assert.deepEqual(await pressed(), []);
+      await until(([w, h]) => w > 4 && h > 4, "as peças não se soltaram");
+      await until(rest, "as peças não voltaram", 5);
+    }
     assert.deepEqual(errors, []);
     await page.close();
   }

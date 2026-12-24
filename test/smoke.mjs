@@ -40,6 +40,7 @@ try {
       if (state !== (__states.at(-1)?.[0] ?? null)) __states.push([state, performance.now()]);
     }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-intro"] });
   });
+  const seen = (p) => p.addInitScript(() => sessionStorage.setItem("intro-seen", "1"));
   const states = (page) => page.evaluate(() => __states.map(([state]) => state));
   const lasted = (page) => page.evaluate(() => __states.at(-1)[1] - __states[0][1]);
   const until = (page, state) => page.waitForFunction((s) => __states.length && __states.at(-1)[0] === s, state, { timeout: 8000 });
@@ -75,16 +76,24 @@ try {
   }
 
   // painel do cubo: tudo no HTML do servidor; sem 3D, os botões trocam a nota sem deslocar a página
-  {
-    const { page, errors } = await open("/?motion=lite", (p) => p.addInitScript(() => sessionStorage.setItem("intro-seen", "1")));
+  for (const motion of ["lite", "off"]) {
+    const { page, errors } = await open(`/?motion=${motion}`, seen);
+    const html = await (await fetch(URL)).text();
+    assert(!html.includes("Ativar 3D"), "sem JS, o botão do 3D não funcionaria");
     const server = await page.evaluate((html) => {
       const all = [...new DOMParser().parseFromString(html, "text/html").querySelectorAll("#cubo [aria-live] > div")];
-      return all.map((e) => [e.hidden, e.querySelector("h3").textContent, !!e.querySelector("p").textContent, [...e.querySelectorAll("a")].map((a) => a.getAttribute("href").replace("/projetos/", "")).join()]);
-    }, await (await fetch(URL)).text());
+      return all.map((e) => [e.hidden, e.querySelector("h3").textContent, e.querySelector("p").textContent, [...e.querySelectorAll("a")].map((a) => a.getAttribute("href").replace("/projetos/", "")).join()]);
+    }, html);
     const used = "kronos,usantoosfps,calculadora-penal";
     assert.deepEqual(server, [
-      [false, "Sete peças, uma stack", true, ""], [true, "Git", true, ""], [true, "Java", true, ""], [true, "Spring Boot", true, ""],
-      [true, "Rust", true, ""], [true, "Next.js", true, used], [true, "TypeScript", true, used], [true, "Python", true, ""],
+      [false, "Sete peças, uma stack", "Cada peça do cubo é uma tecnologia. Escolha uma para ver onde eu uso.", ""],
+      [true, "Git", "Versiono todos os meus projetos com Git e GitHub.", ""],
+      [true, "Java", "Minha linguagem de back-end, estudada no curso Java com Spring Boot da Rocketseat.", ""],
+      [true, "Spring Boot", "Framework que uso para APIs REST, estudado no curso Java com Spring Boot da Rocketseat.", ""],
+      [true, "Rust", "Parte nativa do ZeroStackLabs, meu app desktop para Windows em Tauri 2.", ""],
+      [true, "Next.js", "Kronos, UsantoosFps e Calculadora Penal Fronteira.", used],
+      [true, "TypeScript", "Interfaces da Kronos e dos sites que entrego como freelancer.", used],
+      [true, "Python", "Curso Linguagem de Programação Python – Básico, da Fundação Bradesco.", ""],
     ]);
 
     const buttons = page.locator('#cubo [role="group"] button'), row = page.locator('#cubo [role="group"]');
@@ -97,6 +106,7 @@ try {
         await button.evaluate((e) => { e.focus({ preventScroll: true }); e.click(); });
         const name = await button.textContent();
         assert.deepEqual(await page.locator("#cubo h3:visible").allTextContents(), [name]);
+        assert.deepEqual(await page.locator("#cubo [aria-live] p:visible").allTextContents(), [server.find(([, title]) => title === name)[2]]);
         assert.deepEqual(await page.locator('#cubo [aria-pressed="true"]').allTextContents(), [name]);
         assert.equal(await page.evaluate(() => document.activeElement.textContent), name, "a escolha tirou o foco do botão");
         assert.deepEqual(await measure(), rest, `${name} deslocou a página em ${width} px`);
@@ -111,6 +121,8 @@ try {
       assert.deepEqual(await page.locator("#cubo h3:visible").allTextContents(), ["Sete peças, uma stack"], "o segundo clique não soltou a peça");
     }
     assert(!await page.getByRole("button", { name: "Soltar as peças" }).isVisible());
+    assert.equal(await page.getByRole("button", { name: "Ativar 3D" }).isVisible(), motion === "lite");
+    if (motion === "off") assert.equal(await page.locator("#cubo button").last().evaluate((e) => getComputedStyle(e).display), "none", "sobrou o vão do botão");
     assert(!await page.getByText("Arraste para girar").isVisible());
     assert.deepEqual(errors, []);
   }
@@ -222,6 +234,70 @@ try {
     await context.close();
   }
 
+  // o 3D que não chega ou não aguenta devolve a marca parada, e o painel segue funcionando
+  const still = async (page, offered = false) => {
+    await page.waitForFunction(() => document.querySelector("#cubo canvas").checkVisibility() === false);
+    assert(await page.locator("#cubo svg").first().isVisible(), "a marca não voltou");
+    assert(!await page.getByText("Arraste para girar").isVisible(), "a dica ficou sem o 3D");
+    assert(!await page.getByRole("button", { name: "Soltar as peças" }).isVisible(), "o botão de soltar ficou sem o 3D");
+    assert.equal(await page.getByRole("button", { name: "Ativar 3D" }).isVisible(), offered);
+    const java = page.getByRole("button", { name: "Java", exact: true });
+    if (await java.getAttribute("aria-pressed") === "false") await java.click();
+    assert.deepEqual(await page.locator("#cubo h3:visible").allTextContents(), ["Java"]);
+  };
+  const near = (page) => page.locator("#cubo").evaluate((e) => e.scrollIntoView({ behavior: "instant" }));
+  const noWebGL = (p) => p.addInitScript(() => {
+    const { getContext } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return type.startsWith("webgl") ? null : getContext.call(this, type, ...rest); };
+  });
+  const noThree = (p) => p.route("**/*.js", async (route) => {
+    const response = await route.fetch(), body = await response.text();
+    await (body.includes("WebGLRenderer") ? route.abort() : route.fulfill({ response, body }));
+  });
+  await Promise.all([["lite", noWebGL], ["full", noWebGL], ["lite", noThree], ["full", noThree]].map(async ([motion, broken]) => {
+    let three;
+    const logged = [], aborted = [];
+    const { page, errors } = await open(`/?motion=${motion}`, async (p) => {
+      await seen(p);
+      three = watchThree(p);
+      p.on("console", (m) => { if (m.type() === "error") logged.push([m.location().url, m.text()]); });
+      p.on("requestfailed", (r) => { if (r.url().endsWith(".js")) aborted.push(r.url()); });
+      await broken(p);
+    });
+    await near(page);
+    if (motion === "lite") await page.getByRole("button", { name: "Ativar 3D" }).click();
+    for (let i = 0; i < 40 && !(aborted.length || await three()); i++) await page.waitForTimeout(100);
+    assert.equal(broken === noThree ? aborted.length : +await three(), 1, "o 3D nem foi pedido");
+    if (motion === "lite") await page.getByRole("button", { name: "Ativar 3D" }).waitFor({ state: "hidden" });
+    await page.waitForTimeout(500); // tempo para algo indevido aparecer
+    await still(page);
+    // o aviso de rede do arquivo que o teste abortou é do navegador, não nosso
+    assert.deepEqual([...errors, ...logged], aborted.map((url) => [url, "Failed to load resource: net::ERR_FAILED"]));
+    await page.close();
+  }));
+
+  // máquina lenta (quadros de 40 ms): o cubo sai, não volta sozinho e só o nível leve oferece de novo
+  await Promise.all(["full", "lite"].map(async (motion) => {
+    const { page, errors } = await open(`/?motion=${motion}`, async (p) => {
+      await seen(p);
+      await p.addInitScript(() => {
+        window.requestAnimationFrame = (frame) => setTimeout(() => frame(performance.now()), 40);
+        window.cancelAnimationFrame = clearTimeout;
+      });
+    });
+    await near(page);
+    if (motion === "lite") await page.getByRole("button", { name: "Ativar 3D" }).click();
+    await page.getByRole("button", { name: "Soltar as peças" }).waitFor();
+    await still(page, motion === "lite");
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForTimeout(300);
+    await near(page);
+    await page.waitForTimeout(700);
+    await still(page, motion === "lite");
+    assert.deepEqual(errors, []);
+    await page.close();
+  }));
+
   // sem 3D: nível leve, desligado, âncora, sem WebGL e three.js atrasado
   const check = async ([path, expected, downloads, prepare]) => {
     let three;
@@ -249,10 +325,7 @@ try {
   ].map(check));
   // uma por vez: com a máquina ocupada, o React chega depois do prazo e nem pede o three.js
   for (const args of [
-    ["/?motion=full", ["wait", "flat", null], true, (p) => p.addInitScript(() => {
-      const { getContext } = HTMLCanvasElement.prototype;
-      HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return type.startsWith("webgl") ? null : getContext.call(this, type, ...rest); };
-    })],
+    ["/?motion=full", ["wait", "flat", null], true, noWebGL],
     ["/?motion=full", ["wait", "flat", null], true, (p) => p.route("**/*.js", async (route) => {
       const response = await route.fetch(), body = await response.text();
       if (body.includes("WebGLRenderer")) await new Promise((r) => setTimeout(r, 2500));
@@ -317,8 +390,50 @@ try {
       await until(([w, h]) => w > 4 && h > 4, "as peças não se soltaram");
       await until(rest, "as peças não voltaram", 5);
     }
+
+    await canvas.evaluate((c) => c.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext());
+    await still(page);
     assert.deepEqual(errors, []);
     await page.close();
+  }
+
+  // celular no nível leve: "Ativar 3D" baixa o three.js só no clique e libera o cubo ao toque
+  {
+    let three;
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const { page, errors } = await open("/?motion=lite&degrade=0", async (p) => { await seen(p); three = watchThree(p); }, context);
+    const button = page.getByRole("button", { name: "Ativar 3D" }), canvas = page.locator("#cubo canvas");
+    const pressed = () => page.locator('#cubo [aria-pressed="true"]').allTextContents();
+    await near(page);
+    await page.waitForTimeout(500);
+    assert(!await three(), "three.js baixado sem o clique");
+    assert((await button.boundingBox()).height >= 44);
+    const place = () => page.locator("#cubo button").last().evaluate((e) => [scrollY, e.getBoundingClientRect().top, document.documentElement.scrollHeight]);
+    await button.scrollIntoViewIfNeeded(); // o clique rolaria a página
+    const before = await place();
+    await button.click();
+    await canvas.waitFor();
+    assert(await three(), "o clique não baixou o three.js");
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), "Soltar as peças", "o foco se perdeu ao ativar");
+    assert.deepEqual(await place(), before, "ativar o 3D deslocou a página");
+
+    await canvas.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    const box = await canvas.boundingBox(), x = box.x + box.width / 2, top = box.y + box.height * 0.47 - Math.min(box.width / 6.3, box.height / 6.6) * 0.9;
+    await page.touchscreen.tap(x, top);
+    assert.deepEqual(await pressed(), ["Git"], "o toque não escolheu a peça");
+    await page.getByRole("button", { name: "Git", exact: true }).tap();
+    assert.deepEqual(await pressed(), []);
+
+    // deslizar na vertical sobre a mesma peça rola a página e não escolhe nada
+    const cdp = await context.newCDPSession(page), start = await page.evaluate(() => scrollY), y = (await canvas.boundingBox()).y + top - box.y;
+    const touch = (type, dy) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y: y + dy }] });
+    await touch("touchStart", 0);
+    for (let dy = 15; dy <= 120; dy += 15) { await touch("touchMove", -dy); await page.waitForTimeout(16); }
+    await touch("touchEnd");
+    await page.waitForFunction((from) => scrollY > from + 50, start, { timeout: 3000 });
+    assert.deepEqual(await pressed(), [], "rolar a página escolheu uma peça");
+    assert.deepEqual(errors, []);
+    await context.close();
   }
   console.log("ok");
 } finally {

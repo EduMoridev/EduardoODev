@@ -129,18 +129,23 @@ function createToy(stage: HTMLElement, { cube, parts, R, fit, render, pick, disp
   };
 }
 
-/** Palco do cubo e painel das peças. Sem o 3D (antes de chegar perto, em lite/off ou se ele falhar), fica a marca parada. */
+/** Palco do cubo e painel das peças. Sem o 3D (antes de chegar perto, em off, em lite até o clique em "Ativar 3D", ou se ele falhar), fica a marca parada. */
 export function CubeStage({ title, intro, pieces, orbit }: { title: string; intro: string; pieces: Piece[]; orbit: string[] }) {
   const stageRef = useRef<HTMLDivElement>(null), rowRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState(-1);
   const [wanted, setWanted] = useState(false);
   const [toy, setToy] = useState<Toy | null>(null);
   const [visible, setVisible] = useState(false);
+  const [offer, setOffer] = useState(false);
+  // tira o toy no mesmo render: nenhum quadro ou ponteiro alcança a cena que a limpeza descarta em seguida
+  const stop = () => { setToy(null); setWanted(false); };
 
   useEffect(() => {
-    if (getMotionLevel() !== "full") return;
-    const near = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { setWanted(true); near.disconnect(); }
+    const level = getMotionLevel();
+    setOffer(level === "lite");
+    if (level !== "full") return;
+    const near = new IntersectionObserver((entries) => {
+      if (entries.at(-1)!.isIntersecting) { setWanted(true); near.disconnect(); }
     }, { rootMargin: "300px 0px" });
     near.observe(stageRef.current!);
     return () => near.disconnect();
@@ -148,14 +153,15 @@ export function CubeStage({ title, intro, pieces, orbit }: { title: string; intr
 
   useEffect(() => {
     if (!wanted) return;
-    const stage = stageRef.current!;
+    const stage = stageRef.current!, canvas = stage.querySelector("canvas")!;
     let scene: CubeScene | null = null, made: Toy | null = null, over = false;
-    const onScreen = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
+    const onScreen = new IntersectionObserver((entries) => setVisible(entries.at(-1)!.isIntersecting));
     const resized = new ResizeObserver(() => made?.resize());
+    const fail = () => { setOffer(false); stop(); }; // sem 3D, a marca e os botões continuam
     import("@/lib/cube/scene").then(({ createCube }) => {
       if (over) return;
-      scene = createCube(stage.querySelector("canvas")!, true);
-      if (!scene) return;
+      scene = createCube(canvas, true);
+      if (!scene) return fail();
       made = createToy(stage, scene, (hit) => {
         if (hit === -1) made?.kick();
         setSelected((current) => (hit < 0 || hit === current ? -1 : hit));
@@ -163,17 +169,19 @@ export function CubeStage({ title, intro, pieces, orbit }: { title: string; intr
       setToy(made);
       onScreen.observe(stage);
       resized.observe(stage);
-    }).catch(() => { scene?.dispose(); }); // sem 3D, a marca e os botões continuam
+      canvas.addEventListener("webglcontextlost", fail);
+    }).catch(() => { scene?.dispose(); fail(); });
     return () => {
       over = true;
       onScreen.disconnect();
       resized.disconnect();
+      canvas.removeEventListener("webglcontextlost", fail);
       made?.dispose();
       setToy(null);
     };
   }, [wanted]);
 
-  useLoop(visible && !!toy, (dt, now) => toy?.step(dt, now, selected));
+  useLoop(visible && !!toy, (dt, now) => toy?.step(dt, now, selected), stop);
 
   useEffect(() => {
     const row = rowRef.current!, button = row.children[selected] as HTMLElement | undefined;
@@ -238,13 +246,14 @@ export function CubeStage({ title, intro, pieces, orbit }: { title: string; intr
             </button>
           ))}
         </div>
-        {/* invisível, e não hidden: guarda o lugar para nada se deslocar quando o 3D chega */}
+        {/* um botão só, para o foco ficar nele ao ativar; invisível, e não hidden: guarda o lugar para nada se deslocar quando o 3D chega */}
         <button
           type="button"
-          onClick={() => { toy?.kick(); setSelected(-1); }}
-          className={`press mt-3.5 h-11 cursor-pointer rounded-full border border-ice/20 bg-obsidian-soft px-4.5 text-[15px] font-medium text-ice hover:border-ice/60 ${toy ? "" : "invisible"}`}
+          aria-busy={wanted && !toy}
+          onClick={() => { if (!toy) return setWanted(true); toy.kick(); setSelected(-1); }}
+          className={`press mt-3.5 h-11 cursor-pointer rounded-full border border-ice/20 bg-obsidian-soft px-4.5 text-[15px] font-medium text-ice hover:border-ice/60 aria-busy:opacity-60 in-data-[motion=off]:hidden ${toy || offer ? "" : "invisible"}`}
         >
-          Soltar as peças
+          {offer && !toy ? "Ativar 3D" : "Soltar as peças"}
         </button>
       </div>
     </>

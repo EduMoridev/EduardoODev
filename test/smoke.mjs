@@ -293,7 +293,12 @@ try {
     await page.waitForTimeout(300);
     await near(page);
     await page.waitForTimeout(700);
+    assert(!await page.locator("#cubo canvas").isVisible(), "o 3D voltou sozinho");
     await still(page, motion === "lite");
+    if (motion === "lite") { // a cena descartada pode ser criada de novo no mesmo canvas
+      await page.getByRole("button", { name: "Ativar 3D" }).click();
+      await page.getByRole("button", { name: "Soltar as peças" }).waitFor();
+    }
     assert.deepEqual(errors, []);
     await page.close();
   }));
